@@ -43,6 +43,7 @@ export default {
       if ((m = path.match(/^\/api\/episodes\/([\w-]+)$/)) && method === "GET") {
         return json({ ok: true, episode: await getEpisode(env, m[1]) }, 200, cors);
       }
+      if ((m = path.match(/^\/api\/image\/([\w-]+)$/)) && method === "GET") return await getImage(env, m[1], cors);
       if ((m = path.match(/^\/api\/blocks\/([\w-]+)$/)) && method === "PATCH") {
         return json({ ok: true, block: await editBlock(env, m[1], await readJson(request)) }, 200, cors);
       }
@@ -395,6 +396,7 @@ async function getEpisode(env, pageId) {
     id: page.id,
     title: readTitle(page.properties),
     lastEdited: page.last_edited_time,
+    v: EP_VER,
     blocks: parseBlocks(blocks),
   };
 }
@@ -408,6 +410,9 @@ async function getEpisode(env, pageId) {
    - 콜아웃 → note (화면에만 흐리게, 읽지 않음)
    - 그 밖의 글 → narration
 ------------------------------------------- */
+
+// 회차 분석 방식이 바뀌면 올린다 → 앱이 저장해 둔 옛 회차를 새로 받음 (2: 그림)
+const EP_VER = 2;
 
 const TEXT_TYPES = ["paragraph", "quote", "heading_1", "heading_2", "heading_3",
   "bulleted_list_item", "numbered_list_item", "callout", "toggle"];
@@ -424,6 +429,12 @@ function parseBlocks(raw) {
 function parseBlock(b) {
   const t = b.type;
   if (t === "divider") return { id: b.id, kind: "divider" };
+  if (t === "image") {
+    // 노션에 올린 그림 주소는 1시간 뒤 만료되니 주소는 넘기지 않고, 앱이 /api/image/{id}로 그때그때 받는다.
+    // ver: 같은 자리에서 그림을 바꾸면 블록 수정 시각이 바뀌어서 앱이 새로 받음
+    const caption = (b.image?.caption || []).map(r => r.plain_text).join("").trim();
+    return { id: b.id, kind: "image", plain: caption, speak: "", ver: b.last_edited_time, ext: b.image?.type === "external" ? b.image.external.url : "" };
+  }
   if (!TEXT_TYPES.includes(t)) return null;
   const runs = b[t]?.rich_text || [];
   const plain = runs.map(r => r.plain_text).join("");
@@ -492,6 +503,23 @@ function simplifyRuns(runs, skip) {
     out.push(run);
   }
   return out;
+}
+
+/* ---------------- 본문 속 그림 ----------------
+   노션 파일 주소는 금방 만료돼서, 블록을 다시 읽어 새 주소로 받아 그대로 넘긴다 (앱이 기기에 저장해 둠)
+----------------------------------------------- */
+async function getImage(env, blockId, cors) {
+  const block = await notion(env, `/blocks/${blockId}`);
+  if (block.type !== "image") throw httpError(400, "그림 블록이 아니에요.");
+  const src = block.image.type === "external" ? block.image.external.url : block.image.file?.url;
+  if (!src) throw httpError(404, "그림 주소가 없어요.");
+  const res = await fetch(src);
+  if (!res.ok) throw httpError(502, `그림을 받지 못했어요 (${res.status})`);
+  const type = res.headers.get("Content-Type") || "";
+  if (!type.startsWith("image/")) throw httpError(502, "그림 파일이 아니에요.");
+  return new Response(res.body, {
+    headers: { ...cors, "Content-Type": type, "Cache-Control": "private, max-age=3600" },
+  });
 }
 
 /* ---------------- 오타 고치기 ---------------- */

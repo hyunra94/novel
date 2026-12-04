@@ -497,13 +497,18 @@ async function viewWork(workId) {
 
 /* ---------------- 본문 ---------------- */
 
+const EP_VER = 2; // Worker의 EP_VER과 같게 (2: 본문 속 그림)
 async function loadEpisode(epId, { fresh = false } = {}) {
   if (!fresh && state.ep[epId]) return state.ep[epId];
+  let old = null;
   if (!fresh) {
     const cached = await dataGet(`ep:${epId}`);
-    if (cached) { state.ep[epId] = cached; return cached; }
+    if (cached && (cached.v || 1) >= EP_VER) { state.ep[epId] = cached; return cached; }
+    old = cached; // 그림이 빠져 있던 예전 저장본: 새로 받되, 안 되면(인터넷 없음) 이걸로
   }
-  const r = await api(`/api/episodes/${epId}`);
+  let r;
+  try { r = await api(`/api/episodes/${epId}`); }
+  catch (e) { if (old) { state.ep[epId] = old; return old; } throw e; }
   state.ep[epId] = r.episode;
   dataSet(`ep:${epId}`, r.episode);
   return r.episode;
@@ -529,6 +534,7 @@ function blockHtml(b, i, work) {
   const attr = `data-i="${i}"`;
   switch (b.kind) {
     case "divider": return `<hr ${attr}>`;
+    case "image": return `<figure class="pic" ${attr}><img data-img="${esc(b.id)}" data-ver="${esc(b.ver || "")}" data-ext="${esc(b.ext || "")}" alt="${esc(b.plain || "그림")}">${b.plain ? `<figcaption>${esc(b.plain)}</figcaption>` : ""}</figure>`;
     case "scene": return `<div class="scene" ${attr}>${esc(b.plain.replace(/^\s*▌\s*/, ""))}</div>`;
     case "note": return `<p class="note" ${attr}>${runsHtml(b.runs)}</p>`;
     case "heading": return `<h2 ${attr}>${runsHtml(b.runs)}</h2>`;
@@ -581,6 +587,41 @@ async function viewReader(workId, epId, jumpBlock = null) {
   }
 }
 
+/* ---------- 본문 속 그림 ----------
+   Worker(/api/image/{블록})에서 받아 이 기기(nr-img)에 저장 → 다음엔 인터넷 없이도 보임.
+   그림이 늦게 뜨면서 글이 밀리지 않게, 화면 위쪽(이미 지나간 곳)에서 커지면 그만큼 스크롤을 보정 */
+async function imageUrl(id, ver, ext) {
+  const c = await caches.open("nr-img");
+  const key = `/__img/${id}/${encodeURIComponent(ver)}`;
+  let r = await c.match(key);
+  if (!r) {
+    const res = await api(`/api/image/${id}`, { raw: true });
+    await c.put(key, res.clone()).catch(() => {});
+    r = res;
+  }
+  return URL.createObjectURL(await r.blob());
+}
+
+function fillImages(root) {
+  root.querySelectorAll("img[data-img]:not([src])").forEach(async img => {
+    const fig = img.closest("figure");
+    let url;
+    try { url = await imageUrl(img.dataset.img, img.dataset.ver, img.dataset.ext); }
+    catch { if (img.dataset.ext) url = img.dataset.ext; else { fig.classList.add("broken"); return; } }
+    const before = fig.offsetHeight;
+    img.onload = () => {
+      fig.classList.add("ready");
+      const delta = fig.offsetHeight - before;
+      if (delta && fig.getBoundingClientRect().bottom <= 80) {
+        window.scrollBy(0, delta);
+        if (auto.on) auto.y += delta;
+      }
+    };
+    img.onerror = () => fig.classList.add("broken");
+    img.src = url;
+  });
+}
+
 function renderReader(work, ep, restore, keepBlock) {
   if (reader.epId !== ep.id) return;
   $("#title").textContent = ep.title;
@@ -621,6 +662,7 @@ function renderReader(work, ep, restore, keepBlock) {
   }
   if (player.epId === ep.id) markSpeaking(player.curBlock, false);
   paintMarks();
+  fillImages(view);
 }
 
 function blockEl(i) { return document.querySelector(`#art [data-i="${i}"]`); }
@@ -928,7 +970,7 @@ function showBubble(el, i) {
   el.classList.add("picked");
   const ep = state.ep[reader.epId];
   const b = ep.blocks[i];
-  const canEdit = b.kind !== "divider";
+  const canEdit = b.kind !== "divider" && b.kind !== "image";
   const bub = $("#bubble");
   bub.innerHTML = `
     <button data-a="listen">▶ 여기서부터 듣기</button>
@@ -2525,7 +2567,7 @@ function toggleMark(i) {
     marks.items.unshift({
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
       workId: reader.workId, epId: ep.id, blockId: b.id || "", i,
-      text: (b.plain || "").replace(/^\s*▌\s*/, "").slice(0, 80) || "(구분선)",
+      text: (b.plain || "").replace(/^\s*▌\s*/, "").slice(0, 80) || (b.kind === "image" ? "(그림)" : "(구분선)"),
       epTitle: ep.title, workTitle: work?.title || "", at: Date.now(),
     });
     toast("🔖 책갈피에 넣었어요");

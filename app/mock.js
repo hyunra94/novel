@@ -35,6 +35,7 @@ const episodes = {
       narr("c1", "눈을 뜨자 하얀 천장이 보였다."),
       dlg("c2", "하나", "\"여기… 병원이에요?\""),
       dlg("c3", "서진", "\"네. 사흘 동안 잠들어 계셨어요.\""),
+      { id: "c5", kind: "image", plain: "비 내리는 창밖 (예시 그림)", speak: "", ver: "1", ext: "" },
       narr("c4", "창밖으로는 여전히 비가 내리고 있었다."),
     ],
   },
@@ -62,6 +63,7 @@ export async function mockApi(path, opts = {}) {
   await new Promise(r => setTimeout(r, 120));
   const method = opts.method || "GET";
   let m;
+  if (path.startsWith("/api/image/")) return fetch("icon-512.png");
   if (path === "/api/ping") return { ok: true, engines: { google: false, azure: false, elevenlabs: false } };
   if (path === "/api/works") return { ok: true, works: [
     { id: "w1", title: "예시 작품", icon: "🌧️", lastEdited: "2026-11-09T12:00:00.000Z" },

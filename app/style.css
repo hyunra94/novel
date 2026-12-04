@@ -257,3 +257,12 @@ input, select, textarea { font-size: max(16px, 1em); }
 .rate-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .rate-row > span { width: 78px; flex: none; font-size: .9em; }
 .rate-row .seg { flex: 1; }
+
+/* 본문 속 그림 */
+.reader figure.pic { margin: 1.4em 0; text-align: center; min-height: 120px; }
+.reader figure.pic.ready, .reader figure.pic.broken { min-height: 0; }
+.reader figure.pic img { display: block; max-width: 100%; max-height: 80vh; margin: 0 auto; border-radius: 8px; object-fit: contain; }
+.reader figure.pic:not(.ready) img { visibility: hidden; }
+.reader figure.pic.broken img { display: none; }
+.reader figure.pic.broken::before { content: "그림을 불러오지 못했어요"; font-size: .85em; color: var(--sub); }
+.reader figure.pic figcaption { margin-top: .5em; font-size: .85em; color: var(--sub); }
