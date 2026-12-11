@@ -351,7 +351,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 [data-theme="duck"] #player::before { content: ""; position: absolute; right: 18px; top: -40px; width: 76px; height: 45px; background: url(duck/listen.png) center bottom / contain no-repeat; pointer-events: none; }
 
 /* 오리 테마 아이콘: 글자 아이콘 대신 둥근 선 그림 (오리 테마에서만) */
-[data-theme="duck"] #goSettings,
+[data-theme="duck"] #goSettings, [data-theme="duck"] #goSearch,
 [data-theme="duck"] #rfBtn, [data-theme="duck"] #rReload,
 [data-theme="duck"] #wMarks, [data-theme="duck"] #rMarks,
 [data-theme="duck"] #goVoices,
@@ -363,7 +363,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 [data-theme="duck"] #plMore, [data-theme="duck"] .card .more,
 [data-theme="duck"] #plPlay,
 [data-theme="duck"] #plPlay.playing { font-size: 0; }
-[data-theme="duck"] #goSettings::before,
+[data-theme="duck"] #goSettings::before, [data-theme="duck"] #goSearch::before,
 [data-theme="duck"] #rfBtn::before, [data-theme="duck"] #rReload::before,
 [data-theme="duck"] #wMarks::before, [data-theme="duck"] #rMarks::before,
 [data-theme="duck"] #goVoices::before,
@@ -579,3 +579,6 @@ input, select, textarea { font-size: max(16px, 1em); }
 .search input::-webkit-search-cancel-button { cursor: pointer; }
 [data-theme="duck"] .search input { border: 1.5px solid var(--ink); border-radius: var(--wob); box-shadow: var(--sk); font-family: var(--hand); }
 .card[hidden] { display: none !important; }
+
+[data-theme="duck"] #goSearch::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235a4630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2210.5%22%20cy%3D%2210.5%22%20r%3D%226.5%22%20fill%3D%22%23fffdf8%22%2F%3E%3Cpath%20d%3D%22m20%2020-4.6-4.6%22%2F%3E%3C%2Fsvg%3E"); }
+.search[hidden] { display: none; }

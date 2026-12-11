@@ -292,8 +292,15 @@ function viewSetup() {
 /* ---------------- 작품 목록 ---------------- */
 
 async function viewWorks() {
-  setHeader("소설 서재", { actions: `<button class="icon" id="rfBtn" aria-label="노션에서 새로 불러오기">⟳</button><button class="icon" id="goSettings" aria-label="설정">⚙</button>` });
+  setHeader("소설 서재", { actions: `<button class="icon" id="goSearch" aria-label="작품 찾기">🔍</button><button class="icon" id="rfBtn" aria-label="노션에서 새로 불러오기">⟳</button><button class="icon" id="goSettings" aria-label="설정">⚙</button>` });
   $("#goSettings").onclick = () => location.hash = "/settings";
+  // 검색: 위 돋보기를 누르면 검색칸을 열고, 다시 누르면 닫으면서 검색어도 비움
+  $("#goSearch").onclick = () => {
+    const box = $(".search"), q = $("#wq");
+    if (!box || !q) return;
+    if (box.hidden) { box.hidden = false; box.scrollIntoView({ block: "center", behavior: "smooth" }); q.focus(); }
+    else { box.hidden = true; q.value = ""; q.dispatchEvent(new Event("input")); }
+  };
 
   const render = works => {
     if (works) lastWorks = works;
@@ -343,7 +350,7 @@ async function viewWorks() {
     const hero = works ? `<div class="duck-hero${fold ? " fold" : ""}"><img src="duck/read.png" alt="접기·펴기" id="duckBtn">
       <div class="stats">${["reading", "none", "done"].map(k => `<button class="${stFilter === k ? "on" : ""}" data-stf="${k}"><i>${stCount(k)}</i>${ST_NAMES[k]}</button>`).join("")}</div></div>` : "";
     const mockBar = cfg.apiBase === "mock" ? `<div class="card mock-bar"><div class="grow"><b>예시로 둘러보는 중</b><div class="muted">진짜 소설이 아니에요</div></div><button class="btn primary small" id="mockExit">예시 끝내기</button></div>` : "";
-    view.innerHTML = mockBar + hero + cont + (works ? `<h2 class="sec">작품</h2><div class="search"><input id="wq" type="search" placeholder="작품 이름으로 찾기" autocomplete="off" value="${esc(workQuery)}"></div>${stChips}${chips}` : "") + body;
+    view.innerHTML = mockBar + hero + cont + (works ? `<h2 class="sec">작품</h2><div class="search"${workQuery ? "" : " hidden"}><input id="wq" type="search" placeholder="작품 이름으로 찾기" autocomplete="off" value="${esc(workQuery)}"></div>${stChips}${chips}` : "") + body;
     $("#mockExit")?.addEventListener("click", exitMock);
     view.querySelectorAll("[data-go]").forEach(el => el.onclick = e => {
       if (e.target.closest("[data-more], [data-stb], [data-star], [data-fin]")) return;
