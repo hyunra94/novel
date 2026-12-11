@@ -393,3 +393,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 [data-theme="duck"] .card .emoji[data-tone="3"] { background: #ebe2ff; }
 [data-theme="duck"] .card .emoji[data-tone="4"] { background: #dff3e4; }
 [data-theme="duck"] .card.continue .emoji { background: #fff; }
+
+/* 오리 테마: 두 번 눌러 가리는 '불러오는 중' 화면에도 오리 (그림은 나중에 '기다리는 오리'로 바꿀 자리) */
+[data-theme="duck"] #cover.on::before { content: ""; width: 150px; height: 95px; background: url(duck.png) center / contain no-repeat; }
+[data-theme="duck"] #cover .spin { border-color: var(--line); border-top-color: #f5c33b; }
