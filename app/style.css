@@ -332,12 +332,12 @@ input, select, textarea { font-size: max(16px, 1em); }
 .duck-hero { display: none; }
 [data-theme="duck"] .duck-hero { display: block; position: relative; margin: 96px 0 14px; padding: 36px 14px 14px; text-align: center;
   background: var(--card); border-radius: 26px; box-shadow: 0 2px 12px rgba(190, 150, 90, .10); }
-[data-theme="duck"] .duck-hero img { position: absolute; left: 50%; top: -100px; width: 132px; transform: translateX(-50%); pointer-events: none; }
+[data-theme="duck"] .duck-hero img { position: absolute; left: 50%; top: -100px; width: 132px; transform: translateX(-50%); cursor: pointer; -webkit-user-drag: none; user-select: none; }
 [data-theme="duck"] .duck-hero b { display: block; font-size: 19px; font-weight: 800; }
 [data-theme="duck"] .duck-hero span { display: block; margin-top: 4px; font-size: 13px; color: var(--sub); }
 [data-theme="duck"] .duck-hero .stats { display: flex; gap: 8px; }
-[data-theme="duck"] .duck-hero .stats div { flex: 1; background: var(--bg); border-radius: 16px; padding: 10px 4px; font-size: 12px; color: var(--sub); }
-[data-theme="duck"] .duck-hero .stats div i { display: block; font-style: normal; font-size: 18px; font-weight: 800; color: var(--text); }
+[data-theme="duck"] .duck-hero .stats button { flex: 1; background: var(--bg); border-radius: 16px; padding: 10px 4px; font-size: 12px; color: var(--sub); }
+[data-theme="duck"] .duck-hero .stats button i { display: block; font-style: normal; font-size: 18px; font-weight: 800; color: var(--text); }
 
 /* 빈 화면에 오리 */
 [data-theme="duck"] .empty::before { content: ""; display: block; width: 150px; height: 104px; margin: 0 auto 12px; background: url(duck/sleep.png) center / contain no-repeat; }
@@ -408,7 +408,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 }
 [data-theme="duck"] .btn, [data-theme="duck"] .chip, [data-theme="duck"] .tag, [data-theme="duck"] .card .name .st,
 [data-theme="duck"] .seg, [data-theme="duck"] h2.sec, [data-theme="duck"] dialog h3, [data-theme="duck"] dialog h4,
-[data-theme="duck"] .duck-hero .stats div, [data-theme="duck"] .ep .no, [data-theme="duck"] #epnav button, [data-theme="duck"] .ck small {
+[data-theme="duck"] .duck-hero .stats button, [data-theme="duck"] .ep .no, [data-theme="duck"] #epnav button, [data-theme="duck"] .ck small {
   font-family: var(--hand); }
 [data-theme="duck"] .btn { border: 2px solid var(--ink); border-radius: var(--wob); box-shadow: var(--sk); font-size: 17px; font-weight: 700; padding: 6px 16px; background: var(--card); }
 [data-theme="duck"] .btn.small { font-size: 15px; padding: 3px 11px; border-radius: var(--wob2); }
@@ -448,8 +448,8 @@ input, select, textarea { font-size: max(16px, 1em); }
 [data-theme="duck"] .card { border: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent); border-radius: 22px 26px 20px 28px / 26px 20px 28px 22px; box-shadow: 2px 3px 0 rgba(107, 84, 64, .10); }
 [data-theme="duck"] .card.continue { border: 2px solid var(--ink); box-shadow: var(--sk); }
 [data-theme="duck"] .duck-hero, [data-theme="duck"] #player { border: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent); }
-[data-theme="duck"] .duck-hero .stats div { border: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent); border-radius: var(--wob2); font-size: 15px; }
-[data-theme="duck"] .duck-hero .stats div i { font-family: var(--hand); font-size: 24px; }
+[data-theme="duck"] .duck-hero .stats button { border: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent); border-radius: var(--wob2); font-size: 15px; }
+[data-theme="duck"] .duck-hero .stats button i { font-family: var(--hand); font-size: 24px; }
 [data-theme="duck"] dialog { border: 2px solid var(--ink); border-radius: 24px 30px 22px 32px / 30px 22px 32px 24px; }
 [data-theme="duck"] dialog h3 { font-size: 22px; }
 [data-theme="duck"] h2.sec { font-size: 19px; }
@@ -529,8 +529,8 @@ input, select, textarea { font-size: max(16px, 1em); }
 [data-theme="duck"] dialog h3 { font-size: 19px; }
 [data-theme="duck"] .ep .no { font-size: 16px; }
 [data-theme="duck"] .ck.big { font-size: 15px; }
-[data-theme="duck"] .duck-hero .stats div { font-size: 13px; }
-[data-theme="duck"] .duck-hero .stats div i { font-size: 20px; }
+[data-theme="duck"] .duck-hero .stats button { font-size: 13px; }
+[data-theme="duck"] .duck-hero .stats button i { font-size: 20px; }
 [data-theme="duck"] .pin-pad button { font: 400 28px var(--hand); }
 [data-theme="duck"] .pin h2 { font-size: 22px; }
 [data-theme="duck"] .pin-sub, [data-theme="duck"] .pin-link, [data-theme="duck"] .pin-cancel, [data-theme="duck"] .pin-bio { font-size: 15px; }
@@ -549,3 +549,16 @@ input, select, textarea { font-size: max(16px, 1em); }
 [data-theme="duck"] .st-tabs button.on[data-stf="done"] { background: #d9f0dc; }
 [data-theme="duck"] .view-chips .chip[data-vf="done"].on { background: #d9f0dc; }
 [data-theme="duck"] .view-chips .chip[data-vf="ongoing"].on { background: var(--lilac); }
+
+/* 오리 카드 = 읽음 상태 필터 (오리 테마에서는 위 탭 줄 대신) */
+[data-theme="duck"] .st-tabs { display: none; }
+[data-theme="duck"] .duck-hero .stats button { flex: 1; font-family: var(--hand); color: var(--sub); cursor: pointer; transition: background .15s; }
+[data-theme="duck"] .duck-hero .stats button.on { background: var(--accent); border: 1.5px solid var(--ink); color: var(--ink); box-shadow: var(--sk); }
+[data-theme="duck"] .duck-hero .stats button[data-stf="reading"].on { background: var(--pink); }
+[data-theme="duck"] .duck-hero .stats button[data-stf="none"].on { background: var(--sky); }
+[data-theme="duck"] .duck-hero .stats button[data-stf="done"].on { background: #d9f0dc; }
+/* 접으면 오리가 앉을 만큼 흰 받침만 남김 */
+[data-theme="duck"] .duck-hero { transition: padding .2s; }
+[data-theme="duck"] .duck-hero.fold { padding: 0; height: 26px; }
+[data-theme="duck"] .duck-hero.fold .stats { display: none; }
+[data-theme="duck"] .duck-hero.fold img { top: -84px; }

@@ -334,8 +334,10 @@ async function viewWorks() {
     if (!works) body = '<div class="empty loading">불러오는 중…</div>';
     else if (!all.length) body = '<div class="empty">여기에 맞는 작품이 없어요</div>';
     else body = all.map(card).join("");
-    const hero = works ? `<div class="duck-hero"><img src="duck/read.png" alt="">
-      <div class="stats"><div><i>${stCount("reading")}</i>읽는 중</div><div><i>${stCount("none")}</i>안 읽음</div><div><i>${stCount("done")}</i>다 읽음</div></div></div>` : "";
+    // 오리 카드: 숫자를 누르면 그 상태만 보기(한 번 더 누르면 전체), 오리를 누르면 숫자 접기
+    const fold = LS.get("nr.heroFold", false);
+    const hero = works ? `<div class="duck-hero${fold ? " fold" : ""}"><img src="duck/read.png" alt="접기·펴기" id="duckBtn">
+      <div class="stats">${["reading", "none", "done"].map(k => `<button class="${stFilter === k ? "on" : ""}" data-stf="${k}"><i>${stCount(k)}</i>${ST_NAMES[k]}</button>`).join("")}</div></div>` : "";
     const mockBar = cfg.apiBase === "mock" ? `<div class="card mock-bar"><div class="grow"><b>예시로 둘러보는 중</b><div class="muted">진짜 소설이 아니에요</div></div><button class="btn primary small" id="mockExit">예시 끝내기</button></div>` : "";
     view.innerHTML = mockBar + hero + cont + (works ? `<h2 class="sec">작품</h2>${stChips}${chips}` : "") + body;
     $("#mockExit")?.addEventListener("click", exitMock);
@@ -366,7 +368,10 @@ async function viewWorks() {
       setSt(id, next); saveShelvesLocal(); render(lastWorks);
       toast(`${ST_NAMES[next]}으로 바꿨어요`);
     });
-    view.querySelectorAll("[data-stf]").forEach(el => el.onclick = () => { LS.set("nr.stFilter", el.dataset.stf); render(lastWorks); });
+    view.querySelectorAll("[data-stf]").forEach(el => el.onclick = () => { LS.set("nr.stFilter", el.dataset.stf === stFilter ? "all" : el.dataset.stf); render(lastWorks); });
+    $("#duckBtn")?.addEventListener("click", () => { const h = $(".duck-hero"); h.classList.toggle("fold"); LS.set("nr.heroFold", h.classList.contains("fold"));
+      // 접으면 숫자가 안 보이니 상태 거르기도 풀기
+      if (h.classList.contains("fold") && stFilter !== "all") { LS.set("nr.stFilter", "all"); render(lastWorks); } });
     if ($("#shelfEdit")) $("#shelfEdit").onclick = () => openShelfEditor(() => render(lastWorks));
   };
 
