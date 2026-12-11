@@ -1,8 +1,8 @@
 // 앱 화면 파일만 저장해 두고(오프라인에서도 열리게), 새 버전이 있으면 받아 둔다.
 // 본문·음성은 앱이 Cache API(nr-data, nr-audio, nr-chunks)에 직접 저장한다.
-const SHELL = "nr-shell-v40";
+const SHELL = "nr-shell-v42";
 const FILES = ["./", "index.html", "style.css", "app.js", "mp3.js", "mock.js", "manifest.webmanifest", "icon.svg",
-  "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "duck.png"];
+  "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "duck.png", "duck/read.png", "duck/wait.png", "duck/sleep.png", "duck/oops.png", "duck/done.png", "duck/listen.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

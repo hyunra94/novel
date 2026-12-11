@@ -139,6 +139,8 @@ function applyLook() {
   const f = FONTS[prefs.font] || FONTS.gowun;
   root.setProperty("--font", f.css);
   if ($("#fontlink").getAttribute("href") !== f.url) $("#fontlink").setAttribute("href", f.url);
+  // 오리 테마: 버튼·태그에 손글씨 글꼴(개구)
+  if (prefs.theme === "duck" && !$("#handfont")) document.head.insertAdjacentHTML("beforeend", '<link id="handfont" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap">');
   const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
   document.querySelector('meta[name="theme-color"]').setAttribute("content", bg || "#f7f3ec");
 }
@@ -223,7 +225,7 @@ async function route() {
     if (parts[0] === "settings") return viewSettings();
     location.hash = "/";
   } catch (e) {
-    view.innerHTML = `<div class="empty">${esc(e.message)}<br><br><button class="btn" onclick="location.reload()">다시 시도</button></div>`;
+    view.innerHTML = `<div class="empty err">${esc(e.message)}<br><br><button class="btn" onclick="location.reload()">다시 시도</button></div>`;
   }
 }
 
@@ -325,7 +327,7 @@ async function viewWorks() {
       <button class="chip add" id="shelfEdit">${shelves.list.length ? "✎ 분류 편집" : "＋ 분류 만들기"}</button>
     </div>`;
     let body;
-    if (!works) body = '<div class="empty">불러오는 중…</div>';
+    if (!works) body = '<div class="empty loading">불러오는 중…</div>';
     else if (!all.length) body = '<div class="empty">작품이 없어요</div>';
     else if (filter !== "전체") body = inShelf(filter).map(card).join("") || '<div class="empty">이 분류에 작품이 없어요. 작품 오른쪽 ⋯로 넣어 보세요.</div>';
     else if (!shelves.list.length) body = all.map(card).join("");
@@ -333,7 +335,7 @@ async function viewWorks() {
       const ws = inShelf(n);
       return ws.length ? `<h2 class="sec">${n === NONE ? "분류 없음" : esc(n)}</h2>${ws.map(card).join("")}` : "";
     }).join("");
-    const hero = works ? `<div class="duck-hero"><img src="duck.png" alt="">
+    const hero = works ? `<div class="duck-hero"><img src="duck/read.png" alt="">
       <div class="stats"><div><i>${stCount("reading")}</i>읽는 중</div><div><i>${stCount("none")}</i>안 읽음</div><div><i>${stCount("done")}</i>다 읽음</div></div></div>` : "";
     const mockBar = cfg.apiBase === "mock" ? `<div class="card mock-bar"><div class="grow"><b>예시로 둘러보는 중</b><div class="muted">진짜 소설이 아니에요</div></div><button class="btn primary small" id="mockExit">예시 끝내기</button></div>` : "";
     view.innerHTML = mockBar + hero + cont + (works ? `<h2 class="sec">작품</h2>${stChips}${chips}` : "") + body;
@@ -463,7 +465,7 @@ async function viewWork(workId) {
   setHeader("", { back: "/", actions: `<button class="icon" id="wMarks" aria-label="책갈피">🔖</button><button class="icon" id="rfBtn" aria-label="노션에서 새로 불러오기">⟳</button><button class="icon" id="goVoices" aria-label="목소리">🎙</button>` });
   $("#wMarks").onclick = () => openMarksDialog(workId);
   $("#goVoices").onclick = () => location.hash = `/voices/${workId}`;
-  view.innerHTML = '<div class="empty">불러오는 중…</div>';
+  view.innerHTML = '<div class="empty loading">불러오는 중…</div>';
   let filter = LS.get(`nr.filter.${workId}`, "전체");
 
   const render = work => {
@@ -577,7 +579,7 @@ async function viewReader(workId, epId, jumpBlock = null) {
     back: `/work/${workId}`,
     actions: `<button class="icon" id="rMarks" aria-label="책갈피">🔖</button><button class="icon" id="rAuto" aria-label="자동 스크롤">⇣</button><button class="icon" id="rListen" aria-label="듣기">🎧</button><button class="icon" id="rLook" aria-label="글자 설정">Aa</button><button class="icon" id="rReload" aria-label="새로고침">⟳</button>`,
   });
-  view.innerHTML = '<div class="empty">불러오는 중…</div>';
+  view.innerHTML = '<div class="empty loading">불러오는 중…</div>';
 
   const work = await loadWork(workId).catch(() => null);
   let ep = await loadEpisode(epId);
@@ -671,6 +673,7 @@ function renderReader(work, ep, restore, keepBlock) {
       const on = work.episodes.find(e => e.id === ep.id)?.checks?.[name];
       return `<button class="ck big ${on ? "on" : ""}" data-ck="${esc(name)}" data-ep="${ep.id}"><b></b><span>${esc(name)}</span></button>`;
     }).join("")}</div>` : ""}
+    <div class="duck-end"></div>
     <div class="ep-nav">
       <button class="btn" id="pPrev" ${prev ? "" : "disabled"}>◀ 이전 화</button>
       <button class="btn primary" id="pNext" ${next ? "" : "disabled"}>다음 화 ▶</button>
@@ -1928,7 +1931,7 @@ async function voiceList(engine) {
 // (회차는 한 번 받으면 기기에 남아 있어서 두 번째부터는 빠름)
 const MINOR_LINES = 8; // 모든 회차를 합쳐 대사가 이보다 적으면 조연
 async function speakersFromEpisodes(work, vs) {
-  view.innerHTML = '<div class="empty">회차에서 인물을 찾는 중…</div>';
+  view.innerHTML = '<div class="empty loading">회차에서 인물을 찾는 중…</div>';
   const count = {};
   const eps = (work.episodes || []).filter(e => e.status !== "기획");
   for (let i = 0; i < eps.length; i += 4) {
@@ -1945,7 +1948,7 @@ async function speakersFromEpisodes(work, vs) {
 
 async function viewVoices(workId) {
   setHeader("목소리", { back: `/work/${workId}` });
-  view.innerHTML = '<div class="empty">불러오는 중…</div>';
+  view.innerHTML = '<div class="empty loading">불러오는 중…</div>';
   const work = await loadWork(workId);
   $("#title").textContent = `${work.title} · 목소리`;
   const engines = await getEngines();

@@ -330,9 +330,9 @@ input, select, textarea { font-size: max(16px, 1em); }
 
 /* 메인 인사 카드: 오리가 카드 위로 고개를 내밂 (오리 테마에서만 보임) */
 .duck-hero { display: none; }
-[data-theme="duck"] .duck-hero { display: block; position: relative; margin: 56px 0 14px; padding: 40px 14px 14px; text-align: center;
+[data-theme="duck"] .duck-hero { display: block; position: relative; margin: 96px 0 14px; padding: 36px 14px 14px; text-align: center;
   background: var(--card); border-radius: 26px; box-shadow: 0 2px 12px rgba(190, 150, 90, .10); }
-[data-theme="duck"] .duck-hero img { position: absolute; left: 50%; top: -62px; width: 150px; transform: translateX(-50%); pointer-events: none; }
+[data-theme="duck"] .duck-hero img { position: absolute; left: 50%; top: -100px; width: 132px; transform: translateX(-50%); pointer-events: none; }
 [data-theme="duck"] .duck-hero b { display: block; font-size: 19px; font-weight: 800; }
 [data-theme="duck"] .duck-hero span { display: block; margin-top: 4px; font-size: 13px; color: var(--sub); }
 [data-theme="duck"] .duck-hero .stats { display: flex; gap: 8px; }
@@ -340,7 +340,15 @@ input, select, textarea { font-size: max(16px, 1em); }
 [data-theme="duck"] .duck-hero .stats div i { display: block; font-style: normal; font-size: 18px; font-weight: 800; color: var(--text); }
 
 /* 빈 화면에 오리 */
-[data-theme="duck"] .empty::before { content: ""; display: block; width: 130px; height: 82px; margin: 0 auto 12px; background: url(duck.png) center / contain no-repeat; opacity: .95; }
+[data-theme="duck"] .empty::before { content: ""; display: block; width: 150px; height: 104px; margin: 0 auto 12px; background: url(duck/sleep.png) center / contain no-repeat; }
+[data-theme="duck"] .empty.loading::before { background-image: url(duck/wait.png); animation: duck-bob 1.6s ease-in-out infinite; }
+[data-theme="duck"] .empty.err::before { background-image: url(duck/oops.png); height: 124px; }
+@keyframes duck-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+/* 회차 끝: 책을 안은 오리 */
+.duck-end { display: none; }
+[data-theme="duck"] .duck-end { display: block; width: 150px; height: 118px; margin: 36px auto -20px; background: url(duck/done.png) center / contain no-repeat; }
+/* 듣는 중: 플레이어 위에 헤드폰 오리 */
+[data-theme="duck"] #player::before { content: ""; position: absolute; right: 18px; top: -40px; width: 76px; height: 45px; background: url(duck/listen.png) center bottom / contain no-repeat; pointer-events: none; }
 
 /* 오리 테마 아이콘: 글자 아이콘 대신 둥근 선 그림 (오리 테마에서만) */
 [data-theme="duck"] #goSettings,
@@ -384,16 +392,69 @@ input, select, textarea { font-size: max(16px, 1em); }
 [data-theme="duck"] #plPlay::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235a4630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%205.2v13.6a1%201%200%200%200%201.5.86l11-6.8a1%201%200%200%200%200-1.72l-11-6.8A1%201%200%200%200%208%205.2z%22%20fill%3D%22%235a4630%22%2F%3E%3C%2Fsvg%3E"); }
 [data-theme="duck"] #plPlay.playing::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235a4630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%226%22%20y%3D%225%22%20width%3D%224%22%20height%3D%2214%22%20rx%3D%221.2%22%20fill%3D%22%235a4630%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%225%22%20width%3D%224%22%20height%3D%2214%22%20rx%3D%221.2%22%20fill%3D%22%235a4630%22%2F%3E%3C%2Fsvg%3E"); }
 
-/* 오리 테마: 작품 아이콘을 파스텔 동그라미 타일 위에 */
-[data-theme="duck"] .card .emoji { flex: none; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; font-size: 26px; line-height: 1;
-  background: var(--accent-soft); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .6); }
-[data-theme="duck"] .card .emoji[data-tone="0"] { background: #fff0c2; }
-[data-theme="duck"] .card .emoji[data-tone="1"] { background: #ffe1d6; }
-[data-theme="duck"] .card .emoji[data-tone="2"] { background: #dfeaff; }
-[data-theme="duck"] .card .emoji[data-tone="3"] { background: #ebe2ff; }
-[data-theme="duck"] .card .emoji[data-tone="4"] { background: #dff3e4; }
-[data-theme="duck"] .card.continue .emoji { background: #fff; }
+
 
 /* 오리 테마: 두 번 눌러 가리는 '불러오는 중' 화면에도 오리 (그림은 나중에 '기다리는 오리'로 바꿀 자리) */
-[data-theme="duck"] #cover.on::before { content: ""; width: 150px; height: 95px; background: url(duck.png) center / contain no-repeat; }
+[data-theme="duck"] #cover.on::before { content: ""; width: 160px; height: 116px; background: url(duck/wait.png) center / contain no-repeat; animation: duck-bob 1.6s ease-in-out infinite; }
 [data-theme="duck"] #cover .spin { border-color: var(--line); border-top-color: #f5c33b; }
+
+/* ================= 오리 테마: 손그림 느낌 버튼·태그 =================
+   삐뚤한 테두리(모서리마다 다른 둥글기) + 갈색 선 + 살짝 밀린 그림자 + 손글씨 글꼴 */
+[data-theme="duck"] {
+  --ink: #6b5440; --hand: "Gaegu", "Pretendard", system-ui, sans-serif;
+  --wob: 14px 18px 12px 20px / 18px 12px 20px 14px;
+  --wob2: 12px 16px 10px 15px / 16px 10px 15px 12px;
+  --sk: 2px 2px 0 rgba(107, 84, 64, .22);
+}
+[data-theme="duck"] .btn, [data-theme="duck"] .chip, [data-theme="duck"] .tag, [data-theme="duck"] .card .name .st,
+[data-theme="duck"] .seg, [data-theme="duck"] h2.sec, [data-theme="duck"] dialog h3, [data-theme="duck"] dialog h4,
+[data-theme="duck"] .duck-hero .stats div, [data-theme="duck"] .ep .no, [data-theme="duck"] #epnav button, [data-theme="duck"] .ck small {
+  font-family: var(--hand); }
+[data-theme="duck"] .btn { border: 2px solid var(--ink); border-radius: var(--wob); box-shadow: var(--sk); font-size: 17px; font-weight: 700; padding: 6px 16px; background: var(--card); }
+[data-theme="duck"] .btn.small { font-size: 15px; padding: 3px 11px; border-radius: var(--wob2); }
+[data-theme="duck"] .btn.primary { background: var(--accent); border-color: var(--ink); box-shadow: var(--sk); }
+[data-theme="duck"] .btn:active, [data-theme="duck"] .chip:active { transform: translate(1px, 1px); box-shadow: none; }
+[data-theme="duck"] .chip { border: 2px solid var(--ink); border-radius: var(--wob2); font-size: 16px; font-weight: 700; padding: 2px 12px; color: var(--ink); background: var(--card); }
+[data-theme="duck"] .chip.on { background: var(--accent); border-color: var(--ink); box-shadow: var(--sk); }
+[data-theme="duck"] .chip.add { border-style: dashed; color: var(--sub); }
+[data-theme="duck"] .st-chips .chip { font-size: 15px; padding: 1px 10px; }
+[data-theme="duck"] .st-chips .chip[data-stf="reading"].on { background: var(--pink); }
+[data-theme="duck"] .st-chips .chip[data-stf="done"].on { background: #d9f0dc; }
+[data-theme="duck"] .st-chips .chip[data-stf="none"].on { background: var(--sky); }
+/* 분류 탭·상태 버튼 줄: 칸칸이 나뉜 손그림 탭 */
+[data-theme="duck"] .seg { border: 2px solid var(--ink); border-radius: var(--wob); box-shadow: var(--sk); background: var(--card); }
+[data-theme="duck"] .seg button { border-left: 2px solid var(--ink); font-size: 16px; font-weight: 700; color: var(--ink); padding: 6px 4px; }
+[data-theme="duck"] .seg button:first-child { border-left: 0; }
+[data-theme="duck"] .seg button.on { background: var(--accent); }
+[data-theme="duck"] #stPick button.on[data-st="reading"], [data-theme="duck"] #wSt button.on[data-v="reading"] { background: var(--pink); }
+[data-theme="duck"] #stPick button.on[data-st="done"], [data-theme="duck"] #wSt button.on[data-v="done"] { background: #d9f0dc; }
+[data-theme="duck"] #stPick button.on[data-st="none"], [data-theme="duck"] #wSt button.on[data-v="none"] { background: var(--sky); }
+/* 작품 이름 옆 상태 표시: 작은 손그림 딱지 */
+[data-theme="duck"] .card .name .st { border: 1.5px solid var(--ink); border-radius: var(--wob2); font-size: 14px; font-weight: 700; padding: 0 8px; vertical-align: 1px; color: var(--ink); background: var(--card); }
+[data-theme="duck"] .card .name .st.reading { background: var(--pink); color: var(--ink); }
+[data-theme="duck"] .card .name .st.done { background: #d9f0dc; color: var(--ink); }
+[data-theme="duck"] .card .name .st.none { border-style: dashed; background: none; color: var(--sub); opacity: 1; }
+/* 회차 태그 */
+[data-theme="duck"] .tag { border: 1.5px solid var(--ink); border-radius: var(--wob2); font-size: 13px; font-weight: 700; padding: 0 7px; color: var(--ink); background: var(--card); }
+[data-theme="duck"] .tag.readtag, [data-theme="duck"] .tag.done { background: #d9f0dc; color: var(--ink); }
+[data-theme="duck"] .tag.draft { background: var(--accent-soft); color: var(--ink); }
+[data-theme="duck"] .tag.here { background: var(--accent); color: var(--ink); }
+/* 체크박스 */
+[data-theme="duck"] .ck b { border: 2px solid var(--ink); border-radius: 4px 7px 5px 8px / 7px 4px 8px 5px; }
+[data-theme="duck"] .ck.on b { background: var(--accent); border-color: var(--ink); }
+[data-theme="duck"] .ck.on b::after { color: var(--ink); }
+[data-theme="duck"] .ck.big { border: 2px solid var(--ink); border-radius: var(--wob); box-shadow: var(--sk); font-family: var(--hand); font-size: 17px; }
+/* 카드·창·입력칸: 얇은 손그림 선 */
+[data-theme="duck"] .card { border: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent); border-radius: 22px 26px 20px 28px / 26px 20px 28px 22px; box-shadow: 2px 3px 0 rgba(107, 84, 64, .10); }
+[data-theme="duck"] .card.continue { border: 2px solid var(--ink); box-shadow: var(--sk); }
+[data-theme="duck"] .duck-hero, [data-theme="duck"] #player { border: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent); }
+[data-theme="duck"] .duck-hero .stats div { border: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent); border-radius: var(--wob2); font-size: 15px; }
+[data-theme="duck"] .duck-hero .stats div i { font-family: var(--hand); font-size: 24px; }
+[data-theme="duck"] dialog { border: 2px solid var(--ink); border-radius: 24px 30px 22px 32px / 30px 22px 32px 24px; }
+[data-theme="duck"] dialog h3 { font-size: 22px; }
+[data-theme="duck"] h2.sec { font-size: 19px; }
+[data-theme="duck"] input, [data-theme="duck"] select, [data-theme="duck"] textarea { border: 1.5px solid var(--ink); border-radius: var(--wob2); }
+[data-theme="duck"] .icon.big { border: 2px solid var(--ink); box-shadow: var(--sk); }
+[data-theme="duck"] .ep .no { font-size: 20px; color: var(--ink); }
+[data-theme="duck"] #stPick button { border-left: 2px solid var(--ink); }
+[data-theme="duck"] #stPick button:first-child { border-left: 0; }
