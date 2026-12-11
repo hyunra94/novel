@@ -302,10 +302,17 @@ async function viewWorks() {
     const card = w => `
       <div class="card link" data-go="#/work/${w.id}">
         <div class="emoji">${esc(w.icon || "📘")}</div>
-        <div class="grow"><div class="name">${esc(w.title)}</div><div class="muted">${timeAgo(w.lastEdited)} 수정${shelvesOf(w.id).length ? ` · ${esc(shelvesOf(w.id).join(", "))}` : ""}</div></div>
-        <button class="icon more" data-more="${w.id}" aria-label="분류 정하기">⋯</button>
+        <div class="grow"><div class="name">${esc(w.title)}${stOf(w.id) !== "none" ? ` <span class="st ${stOf(w.id)}">${ST_NAMES[stOf(w.id)]}</span>` : ""}</div><div class="muted">${timeAgo(w.lastEdited)} 수정${shelvesOf(w.id).length ? ` · ${esc(shelvesOf(w.id).join(", "))}` : ""}</div></div>
+        <button class="icon more" data-more="${w.id}" aria-label="읽음 상태·분류 정하기">⋯</button>
       </div>`;
-    const all = works || [];
+    let stFilter = LS.get("nr.stFilter", "all");
+    if (stFilter !== "all" && !ST_NAMES[stFilter]) stFilter = "all";
+    const stCount = k => (works || []).filter(w => stOf(w.id) === k).length;
+    const stChips = `<div class="chips st-chips">
+      <button class="chip ${stFilter === "all" ? "on" : ""}" data-stf="all">모두</button>
+      ${Object.entries(ST_NAMES).map(([k, n]) => `<button class="chip ${stFilter === k ? "on" : ""}" data-stf="${k}">${n} ${stCount(k)}</button>`).join("")}
+    </div>`;
+    const all = (works || []).filter(w => stFilter === "all" || stOf(w.id) === stFilter);
     const NONE = "__none__"; // 예전 값(NUL 문자)은 HTML 속성에서 바뀌어 버려 눌러도 골라지지 않았음
     let filter = LS.get("nr.shelfFilter", "전체");
     if (filter !== "전체" && filter !== NONE && !shelves.list.includes(filter)) filter = "전체";
@@ -327,7 +334,7 @@ async function viewWorks() {
       return ws.length ? `<h2 class="sec">${n === NONE ? "분류 없음" : esc(n)}</h2>${ws.map(card).join("")}` : "";
     }).join("");
     const mockBar = cfg.apiBase === "mock" ? `<div class="card mock-bar"><div class="grow"><b>예시로 둘러보는 중</b><div class="muted">진짜 소설이 아니에요</div></div><button class="btn primary small" id="mockExit">예시 끝내기</button></div>` : "";
-    view.innerHTML = mockBar + cont + (works ? `<h2 class="sec">작품</h2>${chips}` : "") + body;
+    view.innerHTML = mockBar + cont + (works ? `<h2 class="sec">작품</h2>${stChips}${chips}` : "") + body;
     $("#mockExit")?.addEventListener("click", exitMock);
     view.querySelectorAll("[data-go]").forEach(el => el.onclick = e => {
       if (e.target.closest("[data-more]")) return;
@@ -339,6 +346,7 @@ async function viewWorks() {
     });
     view.querySelectorAll("[data-more]").forEach(el => el.onclick = () => openShelfPicker(el.dataset.more, () => render(lastWorks)));
     view.querySelectorAll("[data-f]").forEach(el => el.onclick = () => { LS.set("nr.shelfFilter", el.dataset.f); render(lastWorks); });
+    view.querySelectorAll("[data-stf]").forEach(el => el.onclick = () => { LS.set("nr.stFilter", el.dataset.stf); render(lastWorks); });
     if ($("#shelfEdit")) $("#shelfEdit").onclick = () => openShelfEditor(() => render(lastWorks));
   };
 
@@ -578,6 +586,7 @@ async function viewReader(workId, epId, jumpBlock = null) {
   LS.set("nr.last", { ...ctx, workId, epId, workTitle: work?.title || "", epTitle: ep.title, at: Date.now() });
   LS.set(`nr.lastep.${workId}`, epId);
   queueSync();
+  if (workId && stOf(workId) === "none") { setSt(workId, "reading"); saveShelvesLocal(); }
 
   // 노션에서 바뀌었으면 조용히 새로 고침
   if (cfg.apiBase !== "mock") {
@@ -2680,15 +2689,22 @@ async function toggleCheck(workId, epId, prop, btn) {
    앱에서 정하는 분류. Worker KV에 저장해서 기기끼리 같다. 노션은 건드리지 않는다.
 --------------------------------------------------- */
 
+// 작품 읽음 상태: 없으면 안 읽음. 회차를 처음 열면 저절로 '읽는 중'
+const ST_NAMES = { none: "안 읽음", reading: "읽는 중", done: "다 읽음" };
 let shelves = normShelves(LS.get("nr.shelves", null));
 
 // 예전에는 작품마다 분류 하나(문자열)였다 → 배열로
 function normShelves(x) {
-  const out = { list: [], of: {}, at: 0, ...(x || {}) };
+  const out = { list: [], of: {}, st: {}, at: 0, ...(x || {}) };
+  out.st = Object.fromEntries(Object.entries(out.st || {}).filter(([, v]) => ST_NAMES[v]));
   out.of = Object.fromEntries(Object.entries(out.of || {}).map(([id, v]) => [id, [].concat(v).filter(n => out.list.includes(n))]).filter(([, v]) => v.length));
   return out;
 }
 const shelvesOf = id => shelves.of[id] || [];
+const stOf = id => shelves.st?.[id] || "none";
+function setSt(id, v) {
+  if (v === "none") delete shelves.st[id]; else shelves.st[id] = v;
+}
 let lastWorks = null;
 
 async function pullShelves() {
@@ -2718,9 +2734,12 @@ async function pushShelves() {
 function openShelfPicker(workId, onDone) {
   const w = (lastWorks || []).find(x => x.id === workId);
   const sel = new Set(shelvesOf(workId));
+  let st = stOf(workId);
   const d = openDialog(`
     <div class="stack">
-      <h3>${esc(w?.title || "작품")} 분류</h3>
+      <h3>${esc(w?.title || "작품")}</h3>
+      <div class="seg" id="stPick">${Object.entries(ST_NAMES).map(([k, n]) => `<button data-st="${k}" class="${st === k ? "on" : ""}">${n}</button>`).join("")}</div>
+      <h4 style="margin:6px 0 0">분류</h4>
       <p class="muted" style="margin:0">여러 개 고를 수 있어요.</p>
       <div class="shelf-pick" id="shPick"></div>
       <div class="row"><input id="shNew" placeholder="새 분류 이름 (예: 연재 중)" maxlength="20"><button class="btn" id="shAdd">추가</button></div>
@@ -2737,6 +2756,10 @@ function openShelfPicker(workId, onDone) {
     });
   };
   draw();
+  d.querySelectorAll("[data-st]").forEach(b => b.onclick = () => {
+    st = b.dataset.st;
+    d.querySelectorAll("[data-st]").forEach(x => x.classList.toggle("on", x === b));
+  });
   $("#shAdd", d).onclick = () => {
     const name = $("#shNew", d).value.trim();
     if (!name) return;
@@ -2749,6 +2772,7 @@ function openShelfPicker(workId, onDone) {
   $("#shDone", d).onclick = () => {
     const names = shelves.list.filter(n => sel.has(n));
     if (names.length) shelves.of[workId] = names; else delete shelves.of[workId];
+    setSt(workId, st);
     saveShelvesLocal();
     d.close();
     onDone();

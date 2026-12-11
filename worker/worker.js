@@ -242,7 +242,7 @@ async function setCheckbox(env, pageId, body) {
 /* ---------------- 작품 분류 (앱에서 정하는 책장, KV) ---------------- */
 
 async function getShelves(env) {
-  return (await kv(env).get("shelves", "json")) || { list: [], of: {}, at: 0 };
+  return (await kv(env).get("shelves", "json")) || { list: [], of: {}, st: {}, at: 0 };
 }
 
 async function saveShelves(env, body) {
@@ -253,7 +253,9 @@ async function saveShelves(env, body) {
     const keep = [...new Set([].concat(names).filter(n => list.includes(n)))];
     if (keep.length) of[id] = keep;
   }
-  const data = { list, of, at: Number(body?.at) || Date.now() };
+  const st = {};
+  for (const [id, v] of Object.entries(body?.st || {})) if (/^[\w-]{1,40}$/.test(id) && (v === "reading" || v === "done")) st[id] = v;
+  const data = { list, of, st, at: Number(body?.at) || Date.now() };
   await kv(env).put("shelves", JSON.stringify(data));
   return data;
 }

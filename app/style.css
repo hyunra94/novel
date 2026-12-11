@@ -221,6 +221,14 @@ body.refreshing #rfBtn, body.refreshing #rReload { animation: ptrspin .8s linear
 /* ---------- 작품 분류 ---------- */
 .card .more { flex: none; color: var(--sub); font-size: 20px; margin-right: -6px; }
 .chip.add { border-style: dashed; color: var(--sub); }
+.st-chips { padding-bottom: 4px; }
+.st-chips .chip { font-size: 12px; padding: 4px 10px; }
+.card .name .st { display: inline-block; vertical-align: 2px; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 1px 7px; margin-left: 4px; border: 1px solid var(--line); color: var(--sub); }
+.card .name .st.reading { border-color: var(--accent); color: var(--accent); }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.seg button { flex: 1; padding: 10px 4px; font-size: 14px; background: var(--card); color: var(--text); border-left: 1px solid var(--line); }
+.seg button:first-child { border-left: 0; }
+.seg button.on { background: var(--accent); color: #fff; font-weight: 600; }
 .shelf-pick { display: flex; flex-wrap: wrap; gap: 8px; }
 .shelf-row { display: flex; gap: 4px; align-items: center; margin-bottom: 6px; }
 .shelf-row input { flex: 1; }
