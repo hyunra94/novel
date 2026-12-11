@@ -142,7 +142,7 @@ function applyLook() {
   root.setProperty("--font", f.css);
   if ($("#fontlink").getAttribute("href") !== f.url) $("#fontlink").setAttribute("href", f.url);
   // 오리 테마: 버튼·태그에 손글씨 글꼴(개구)
-  if (prefs.theme === "duck" && !$("#handfont")) document.head.insertAdjacentHTML("beforeend", '<link id="handfont" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap">');
+  if (prefs.theme === "duck" && !$("#handfont")) document.head.insertAdjacentHTML("beforeend", '<link id="handfont" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">');
   const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
   document.querySelector('meta[name="theme-color"]').setAttribute("content", bg || "#f7f3ec");
 }
@@ -313,40 +313,31 @@ async function viewWorks() {
     let stFilter = LS.get("nr.stFilter", "all");
     if (stFilter !== "all" && !ST_NAMES[stFilter]) stFilter = "all";
     const stCount = k => (works || []).filter(w => stOf(w.id) === k).length;
-    const stChips = `<div class="chips st-chips">
-      <button class="chip ${stFilter === "all" ? "on" : ""}" data-stf="all">모두</button>
-      ${Object.entries(ST_NAMES).map(([k, n]) => `<button class="chip ${stFilter === k ? "on" : ""}" data-stf="${k}">${n} ${stCount(k)}</button>`).join("")}
-    </div>`;
-    const MARKS = { all: "모두", s2: "★", s1: "☆", done: "완결", ongoing: "미완결" };
-    let mkFilter = LS.get("nr.markFilter", "all");
-    if (!MARKS[mkFilter]) mkFilter = "all";
-    const mkPass = (w, k) => k === "all" || (k === "s2" ? starOf(w.id) === 2 : k === "s1" ? starOf(w.id) === 1 : finOf(w.id) === k);
-    const mkChips = `<div class="chips st-chips mk-chips">${Object.entries(MARKS).map(([k, n]) => `<button class="chip ${mkFilter === k ? "on" : ""}" data-mkf="${k}">${n}${k === "all" ? "" : " " + (works || []).filter(w => mkPass(w, k)).length}</button>`).join("")}</div>`;
-    const all = (works || []).filter(w => (stFilter === "all" || stOf(w.id) === stFilter) && mkPass(w, mkFilter));
-    const NONE = "__none__"; // 예전 값(NUL 문자)은 HTML 속성에서 바뀌어 버려 눌러도 골라지지 않았음
-    let filter = LS.get("nr.shelfFilter", "전체");
-    if (filter !== "전체" && filter !== NONE && !shelves.list.includes(filter)) filter = "전체";
-    const inShelf = name => all.filter(w => name === NONE ? !shelvesOf(w.id).length : shelvesOf(w.id).includes(name));
-    const unsorted = inShelf(NONE);
-    const chips = `<div class="chips">
-      <button class="chip ${filter === "전체" ? "on" : ""}" data-f="전체">전체 ${all.length}</button>
-      ${shelves.list.map(n => `<button class="chip ${filter === n ? "on" : ""}" data-f="${esc(n)}">${esc(n)} ${inShelf(n).length}</button>`).join("")}
-      ${shelves.list.length && unsorted.length ? `<button class="chip ${filter === NONE ? "on" : ""}" data-f="${NONE}">분류 없음 ${unsorted.length}</button>` : ""}
-      <button class="chip add" id="shelfEdit">${shelves.list.length ? "✎ 분류 편집" : "＋ 분류 만들기"}</button>
-    </div>`;
+    // 첫 줄: 읽음 상태 탭 (칸이 붙은 탭)
+    const stChips = `<div class="seg st-tabs">${[["all", "전체", (works || []).length], ...Object.entries(ST_NAMES).map(([k, n]) => [k, n, stCount(k)])]
+      .map(([k, n, c]) => `<button class="${stFilter === k ? "on" : ""}" data-stf="${k}">${n} <small>${c}</small></button>`).join("")}</div>`;
+    // 둘째 줄: 별표·완결·분류를 한 줄에서 하나만 골라 보기
+    const NONE = "__none__";
+    const VIEWS = [["all", "전체"], ["s2", "★"], ["s1", "☆"], ["done", "완결"], ["ongoing", "미완결"],
+      ...shelves.list.map(n => ["sh:" + n, n]), ...(shelves.list.length ? [["sh:" + NONE, "분류 없음"]] : [])];
+    let vf = LS.get("nr.viewFilter", "all");
+    if (!VIEWS.some(([k]) => k === vf)) vf = "all";
+    const vPass = (w, k) => k === "all" ? true : k === "s2" ? starOf(w.id) === 2 : k === "s1" ? starOf(w.id) === 1
+      : (k === "done" || k === "ongoing") ? finOf(w.id) === k
+      : k.slice(3) === NONE ? !shelvesOf(w.id).length : shelvesOf(w.id).includes(k.slice(3));
+    const byStatus = (works || []).filter(w => stFilter === "all" || stOf(w.id) === stFilter);
+    const all = byStatus.filter(w => vPass(w, vf));
+    const chips = `<div class="chips view-chips">${VIEWS.map(([k, n], i) => (i === 5 ? '<span class="chip-sep"></span>' : "")
+      + `<button class="chip ${vf === k ? "on" : ""}" data-vf="${esc(k)}">${esc(n)}${k === "all" ? "" : ` <small>${byStatus.filter(w => vPass(w, k)).length}</small>`}</button>`).join("")}
+      <button class="chip add" id="shelfEdit">${shelves.list.length ? "✎ 분류" : "＋ 분류"}</button></div>`;
     let body;
     if (!works) body = '<div class="empty loading">불러오는 중…</div>';
-    else if (!all.length) body = '<div class="empty">작품이 없어요</div>';
-    else if (filter !== "전체") body = inShelf(filter).map(card).join("") || '<div class="empty">이 분류에 작품이 없어요. 작품 오른쪽 ⋯로 넣어 보세요.</div>';
-    else if (!shelves.list.length) body = all.map(card).join("");
-    else body = [...shelves.list, NONE].map(n => {
-      const ws = inShelf(n);
-      return ws.length ? `<h2 class="sec">${n === NONE ? "분류 없음" : esc(n)}</h2>${ws.map(card).join("")}` : "";
-    }).join("");
+    else if (!all.length) body = '<div class="empty">여기에 맞는 작품이 없어요</div>';
+    else body = all.map(card).join("");
     const hero = works ? `<div class="duck-hero"><img src="duck/read.png" alt="">
       <div class="stats"><div><i>${stCount("reading")}</i>읽는 중</div><div><i>${stCount("none")}</i>안 읽음</div><div><i>${stCount("done")}</i>다 읽음</div></div></div>` : "";
     const mockBar = cfg.apiBase === "mock" ? `<div class="card mock-bar"><div class="grow"><b>예시로 둘러보는 중</b><div class="muted">진짜 소설이 아니에요</div></div><button class="btn primary small" id="mockExit">예시 끝내기</button></div>` : "";
-    view.innerHTML = mockBar + hero + cont + (works ? `<h2 class="sec">작품</h2>${stChips}${mkChips}${chips}` : "") + body;
+    view.innerHTML = mockBar + hero + cont + (works ? `<h2 class="sec">작품</h2>${stChips}${chips}` : "") + body;
     $("#mockExit")?.addEventListener("click", exitMock);
     view.querySelectorAll("[data-go]").forEach(el => el.onclick = e => {
       if (e.target.closest("[data-more], [data-stb], [data-star], [data-fin]")) return;
@@ -357,8 +348,7 @@ async function viewWorks() {
       location.hash = p;
     });
     view.querySelectorAll("[data-more]").forEach(el => el.onclick = () => openShelfPicker(el.dataset.more, () => render(lastWorks)));
-    view.querySelectorAll("[data-f]").forEach(el => el.onclick = () => { LS.set("nr.shelfFilter", el.dataset.f); render(lastWorks); });
-    view.querySelectorAll("[data-mkf]").forEach(el => el.onclick = () => { LS.set("nr.markFilter", el.dataset.mkf); render(lastWorks); });
+    view.querySelectorAll("[data-vf]").forEach(el => el.onclick = () => { LS.set("nr.viewFilter", el.dataset.vf); render(lastWorks); });
     view.querySelectorAll("[data-star]").forEach(el => el.onclick = () => {
       const id = el.dataset.star, next = (starOf(id) + 1) % 3;
       setStar(id, next); saveShelvesLocal(); render(lastWorks);

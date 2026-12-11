@@ -502,3 +502,50 @@ input, select, textarea { font-size: max(16px, 1em); }
 [data-theme="duck"] .pin-pad .pin-del { font-size: 28px; }
 [data-theme="duck"] .pin-bio { font-family: var(--hand); font-size: 18px; border: 2px solid var(--ink); border-radius: var(--wob); box-shadow: var(--sk); background: #d9f0dc; color: var(--ink); }
 [data-theme="duck"] .pin-link, [data-theme="duck"] .pin-cancel { font-family: var(--hand); font-size: 17px; color: var(--sub); }
+
+/* ===== 손그림 UI 다듬기 (참고: 손으로 그린 UI 키트) =====
+   얇은 먹선(1.5px), 거의 네모에 가까운 살짝 삐뚤한 모서리, 흰 바탕, 색은 고를 때만.
+   글씨는 유아틱한 개구 대신 차분한 고운돋움 */
+[data-theme="duck"] {
+  --hand: "Gowun Dodum", "Pretendard", system-ui, sans-serif;
+  --ink: #4f4034;
+  --wob: 9px 11px 8px 12px / 11px 8px 12px 9px;
+  --wob2: 7px 9px 6px 10px / 9px 6px 10px 7px;
+  --sk: 1.5px 1.5px 0 rgba(79, 64, 52, .18);
+}
+[data-theme="duck"] .btn, [data-theme="duck"] .chip, [data-theme="duck"] .seg, [data-theme="duck"] .tag, [data-theme="duck"] .card .name .st,
+[data-theme="duck"] .card .muted .fin, [data-theme="duck"] .ck.big, [data-theme="duck"] input, [data-theme="duck"] select, [data-theme="duck"] textarea,
+[data-theme="duck"] .icon.big, [data-theme="duck"] .card.continue, [data-theme="duck"] dialog, [data-theme="duck"] .pin-pad button, [data-theme="duck"] .pin-bio {
+  border-width: 1.5px; }
+[data-theme="duck"] .btn { font-size: 15px; font-weight: 400; padding: 7px 16px; }
+[data-theme="duck"] .btn.small { font-size: 14px; padding: 4px 11px; }
+[data-theme="duck"] .chip { font-size: 14px; font-weight: 400; padding: 4px 11px; }
+[data-theme="duck"] .chip small, [data-theme="duck"] .seg small { font-size: 12px; opacity: .65; }
+[data-theme="duck"] .seg button { font-size: 14px; font-weight: 400; padding: 7px 2px; border-left-width: 1.5px; }
+[data-theme="duck"] #stPick button { border-left-width: 1.5px; }
+[data-theme="duck"] .seg button.on, [data-theme="duck"] .chip.on { font-weight: 700; }
+[data-theme="duck"] .tag, [data-theme="duck"] .card .name .st, [data-theme="duck"] .card .muted .fin { font-size: 12px; font-weight: 400; padding: 0 7px; }
+[data-theme="duck"] h2.sec { font-size: 16px; font-weight: 700; }
+[data-theme="duck"] dialog h3 { font-size: 19px; }
+[data-theme="duck"] .ep .no { font-size: 16px; }
+[data-theme="duck"] .ck.big { font-size: 15px; }
+[data-theme="duck"] .duck-hero .stats div { font-size: 13px; }
+[data-theme="duck"] .duck-hero .stats div i { font-size: 20px; }
+[data-theme="duck"] .pin-pad button { font: 400 28px var(--hand); }
+[data-theme="duck"] .pin h2 { font-size: 22px; }
+[data-theme="duck"] .pin-sub, [data-theme="duck"] .pin-link, [data-theme="duck"] .pin-cancel, [data-theme="duck"] .pin-bio { font-size: 15px; }
+/* 카드도 참고 그림처럼 거의 네모 */
+[data-theme="duck"] .card { border-radius: 14px 17px 13px 18px / 17px 13px 18px 14px; }
+[data-theme="duck"] .duck-hero, [data-theme="duck"] #player { border-radius: 16px 19px 15px 20px / 19px 15px 20px 16px; }
+[data-theme="duck"] dialog { border-radius: 16px 20px 15px 21px / 20px 15px 21px 16px; }
+/* 필터 두 줄: 상태 탭 + 보기 칩 */
+.st-tabs { margin-bottom: 8px; }
+.st-tabs small { font-size: 11px; opacity: .7; }
+.view-chips .chip small { opacity: .7; }
+.chip-sep { flex: none; width: 1px; margin: 4px 2px; background: var(--line); }
+[data-theme="duck"] .chip-sep { width: 1.5px; background: color-mix(in srgb, var(--ink) 35%, transparent); }
+[data-theme="duck"] .st-tabs button.on[data-stf="none"] { background: var(--sky); }
+[data-theme="duck"] .st-tabs button.on[data-stf="reading"] { background: var(--pink); }
+[data-theme="duck"] .st-tabs button.on[data-stf="done"] { background: #d9f0dc; }
+[data-theme="duck"] .view-chips .chip[data-vf="done"].on { background: #d9f0dc; }
+[data-theme="duck"] .view-chips .chip[data-vf="ongoing"].on { background: var(--lilac); }
