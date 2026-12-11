@@ -360,7 +360,7 @@ async function viewWorks() {
       const id = el.dataset.fin, order = Object.keys(FIN_NAMES);
       const next = order[(order.indexOf(finOf(id)) + 1) % order.length];
       setFin(id, next); saveShelvesLocal(); render(lastWorks);
-      toast(next === "none" ? "완결 여부를 비웠어요" : `${FIN_NAMES[next]}로 바꿨어요`);
+      toast(`${FIN_NAMES[next]}로 바꿨어요`);
     });
     view.querySelectorAll("[data-stb]").forEach(el => el.onclick = () => {
       const id = el.dataset.stb, order = Object.keys(ST_NAMES);
@@ -2752,11 +2752,11 @@ function setSt(id, v) {
   if (v === "none") delete shelves.st[id]; else shelves.st[id] = v;
 }
 // 완결 여부, 별표(1 = ☆ 나름, 2 = ★ 극호) — 분류와 따로
-const FIN_NAMES = { none: "미정", ongoing: "미완결", done: "완결" };
+const FIN_NAMES = { ongoing: "미완결", done: "완결" }; // 따로 안 정하면 미완결
 const STAR_NAMES = { 0: "없음", 1: "☆", 2: "★" };
-const finOf = id => shelves.fin?.[id] || "none";
+const finOf = id => shelves.fin?.[id] === "done" ? "done" : "ongoing";
 const starOf = id => shelves.star?.[id] || 0;
-function setFin(id, v) { if (v === "none") delete shelves.fin[id]; else shelves.fin[id] = v; }
+function setFin(id, v) { if (v === "done") shelves.fin[id] = "done"; else delete shelves.fin[id]; }
 function setStar(id, v) { v = +v; if (!v) delete shelves.star[id]; else shelves.star[id] = v; }
 // 예전에 분류로 만들어 둔 완결·미완결·극호·나름을 새 표시로 한 번만 옮김
 function migrateShelves() {
