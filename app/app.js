@@ -304,7 +304,7 @@ async function viewWorks() {
         <div class="grow"><div class="muted">이어 읽기</div><div class="name">${esc(last.workTitle)}</div><div class="muted">${esc(last.epTitle)}</div></div>
       </div>` : "";
     const card = w => `
-      <div class="card link${isHidden(w.id) ? " hid" : ""}" data-go="#/work/${w.id}">
+      <div class="card link${isHidden(w.id) ? " hid" : ""}" data-go="#/work/${w.id}" data-q="${esc(w.title.toLowerCase())}">
         <div class="emoji" data-st="${stOf(w.id)}">${esc(w.icon || "📘")}</div>
         <div class="grow"><div class="name">${esc(w.title)} <button class="st ${stOf(w.id)}" data-stb="${w.id}" aria-label="읽음 상태 바꾸기">${ST_NAMES[stOf(w.id)]}</button></div><div class="muted"><button class="fin ${finOf(w.id)}" data-fin="${w.id}" aria-label="완결 여부 바꾸기">${FIN_NAMES[finOf(w.id)]}</button> ${timeAgo(w.lastEdited)} 수정${shelvesOf(w.id).length ? ` · ${esc(shelvesOf(w.id).join(", "))}` : ""}</div></div>
         <button class="star s${starOf(w.id)}" data-star="${w.id}" aria-label="별표 바꾸기">${starOf(w.id) === 2 ? "★" : "☆"}</button>
@@ -343,7 +343,7 @@ async function viewWorks() {
     const hero = works ? `<div class="duck-hero${fold ? " fold" : ""}"><img src="duck/read.png" alt="접기·펴기" id="duckBtn">
       <div class="stats">${["reading", "none", "done"].map(k => `<button class="${stFilter === k ? "on" : ""}" data-stf="${k}"><i>${stCount(k)}</i>${ST_NAMES[k]}</button>`).join("")}</div></div>` : "";
     const mockBar = cfg.apiBase === "mock" ? `<div class="card mock-bar"><div class="grow"><b>예시로 둘러보는 중</b><div class="muted">진짜 소설이 아니에요</div></div><button class="btn primary small" id="mockExit">예시 끝내기</button></div>` : "";
-    view.innerHTML = mockBar + hero + cont + (works ? `<h2 class="sec">작품</h2>${stChips}${chips}` : "") + body;
+    view.innerHTML = mockBar + hero + cont + (works ? `<h2 class="sec">작품</h2><div class="search"><input id="wq" type="search" placeholder="작품 이름으로 찾기" autocomplete="off" value="${esc(workQuery)}"></div>${stChips}${chips}` : "") + body;
     $("#mockExit")?.addEventListener("click", exitMock);
     view.querySelectorAll("[data-go]").forEach(el => el.onclick = e => {
       if (e.target.closest("[data-more], [data-stb], [data-star], [data-fin]")) return;
@@ -354,6 +354,17 @@ async function viewWorks() {
       location.hash = p;
     });
     view.querySelectorAll("[data-more]").forEach(el => el.onclick = () => openShelfPicker(el.dataset.more, () => render(lastWorks)));
+    // 검색: 다시 그리지 않고 카드만 숨겨서 입력하는 동안 키보드가 내려가지 않게
+    const applyQuery = () => {
+      const q = workQuery.trim().toLowerCase();
+      let shown = 0;
+      view.querySelectorAll(".card[data-q]").forEach(c => { const ok = !q || c.dataset.q.includes(q); c.hidden = !ok; shown += ok; });
+      let none = $("#wqNone");
+      if (q && !shown) { if (!none) view.insertAdjacentHTML("beforeend", '<div class="empty" id="wqNone">찾는 작품이 없어요</div>'); }
+      else none?.remove();
+    };
+    $("#wq")?.addEventListener("input", e => { workQuery = e.target.value; applyQuery(); });
+    applyQuery();
     view.querySelectorAll("[data-vf]").forEach(el => el.onclick = () => { LS.set("nr.viewFilter", el.dataset.vf); render(lastWorks); });
     view.querySelectorAll("[data-star]").forEach(el => el.onclick = () => {
       const id = el.dataset.star, next = (starOf(id) + 1) % 3;
@@ -2783,6 +2794,7 @@ function migrateShelves() {
   return true;
 }
 let lastWorks = null;
+let workQuery = ""; // 작품 목록 검색어 (앱을 다시 열면 비움)
 
 async function pullShelves() {
   try {
