@@ -302,7 +302,7 @@ async function viewWorks() {
     const card = w => `
       <div class="card link" data-go="#/work/${w.id}">
         <div class="emoji">${esc(w.icon || "📘")}</div>
-        <div class="grow"><div class="name">${esc(w.title)}${stOf(w.id) !== "none" ? ` <span class="st ${stOf(w.id)}">${ST_NAMES[stOf(w.id)]}</span>` : ""}</div><div class="muted">${timeAgo(w.lastEdited)} 수정${shelvesOf(w.id).length ? ` · ${esc(shelvesOf(w.id).join(", "))}` : ""}</div></div>
+        <div class="grow"><div class="name">${esc(w.title)} <button class="st ${stOf(w.id)}" data-stb="${w.id}" aria-label="읽음 상태 바꾸기">${ST_NAMES[stOf(w.id)]}</button></div><div class="muted">${timeAgo(w.lastEdited)} 수정${shelvesOf(w.id).length ? ` · ${esc(shelvesOf(w.id).join(", "))}` : ""}</div></div>
         <button class="icon more" data-more="${w.id}" aria-label="읽음 상태·분류 정하기">⋯</button>
       </div>`;
     let stFilter = LS.get("nr.stFilter", "all");
@@ -339,7 +339,7 @@ async function viewWorks() {
     view.innerHTML = mockBar + hero + cont + (works ? `<h2 class="sec">작품</h2>${stChips}${chips}` : "") + body;
     $("#mockExit")?.addEventListener("click", exitMock);
     view.querySelectorAll("[data-go]").forEach(el => el.onclick = e => {
-      if (e.target.closest("[data-more]")) return;
+      if (e.target.closest("[data-more], [data-stb]")) return;
       const p = el.dataset.go.slice(1);
       const m = p.match(/^\/ep\/([^/]+)\//);
       // 메인에서 바로 회차로 가도 뒤로 가기는 그 작품 회차 목록(상위)으로
@@ -348,6 +348,12 @@ async function viewWorks() {
     });
     view.querySelectorAll("[data-more]").forEach(el => el.onclick = () => openShelfPicker(el.dataset.more, () => render(lastWorks)));
     view.querySelectorAll("[data-f]").forEach(el => el.onclick = () => { LS.set("nr.shelfFilter", el.dataset.f); render(lastWorks); });
+    view.querySelectorAll("[data-stb]").forEach(el => el.onclick = () => {
+      const id = el.dataset.stb, order = Object.keys(ST_NAMES);
+      const next = order[(order.indexOf(stOf(id)) + 1) % order.length];
+      setSt(id, next); saveShelvesLocal(); render(lastWorks);
+      toast(`${ST_NAMES[next]}으로 바꿨어요`);
+    });
     view.querySelectorAll("[data-stf]").forEach(el => el.onclick = () => { LS.set("nr.stFilter", el.dataset.stf); render(lastWorks); });
     if ($("#shelfEdit")) $("#shelfEdit").onclick = () => openShelfEditor(() => render(lastWorks));
   };
@@ -470,6 +476,7 @@ async function viewWork(workId) {
     const last = LS.get(`nr.lastep.${workId}`, null);
     const lastEp = last && work.episodes.find(e => e.id === last);
     view.innerHTML = `
+      <div class="seg st-seg" id="wSt">${Object.entries(ST_NAMES).map(([k, n]) => `<button data-v="${k}" class="${stOf(workId) === k ? "on" : ""}">${n}</button>`).join("")}</div>
       ${lastEp ? `<div class="card link continue" id="cont"><div class="emoji">📖</div><div class="grow"><div class="muted">이어 읽기${epProgress(lastEp.id) && !read.has(lastEp.id) ? ` · ${epProgress(lastEp.id)}%` : ""}</div><div class="name">${esc(lastEp.title)}</div></div></div>` : ""}
       ${routes.length > 2 ? `<div class="chips">${routes.map(r => `<button class="chip ${r === filter ? "on" : ""}" data-r="${esc(r)}">${esc(r)}</button>`).join("")}</div>` : ""}
       <div>${eps.map(e => {
@@ -495,6 +502,10 @@ async function viewWork(workId) {
     view.querySelectorAll("[data-ck]").forEach(b => b.onclick = e => { e.stopPropagation(); toggleCheck(workId, b.dataset.ep, b.dataset.ck, b); });
     view.querySelectorAll("[data-r]").forEach(el => el.onclick = () => { filter = el.dataset.r; LS.set(`nr.filter.${workId}`, filter); render(work); });
     if ($("#cont")) $("#cont").onclick = () => location.hash = `/ep/${workId}/${lastEp.id}`;
+    $("#wSt").querySelectorAll("[data-v]").forEach(b => b.onclick = () => {
+      setSt(workId, b.dataset.v); saveShelvesLocal();
+      $("#wSt").querySelectorAll("[data-v]").forEach(x => x.classList.toggle("on", x === b));
+    });
     if ($("#togglePlanned")) $("#togglePlanned").onclick = () => { prefs.hidePlanned = !prefs.hidePlanned; savePrefs(); render(work); };
   };
 

@@ -224,8 +224,10 @@ body.refreshing #rfBtn, body.refreshing #rReload { animation: ptrspin .8s linear
 .chip.add { border-style: dashed; color: var(--sub); }
 .st-chips { padding-bottom: 4px; }
 .st-chips .chip { font-size: 12px; padding: 4px 10px; }
-.card .name .st { display: inline-block; vertical-align: 2px; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 1px 7px; margin-left: 4px; border: 1px solid var(--line); color: var(--sub); }
+.card .name .st { font-family: inherit; background: none; cursor: pointer; display: inline-block; vertical-align: 2px; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 1px 7px; margin-left: 4px; border: 1px solid var(--line); color: var(--sub); }
 .card .name .st.reading { border-color: var(--accent-ink); color: var(--accent-ink); }
+.card .name .st.none { border-style: dashed; opacity: .75; font-weight: 500; }
+.st-seg { margin-bottom: 12px; }
 #stPick { border-radius: 12px; }
 #stPick button { padding: 10px 4px; font-size: 14px; border-left: 1px solid var(--line); }
 #stPick button:first-child { border-left: 0; }
@@ -318,6 +320,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 [data-theme="duck"] .ep.reading { background: color-mix(in srgb, var(--pink) 30%, transparent); }
 [data-theme="duck"] .tag { border-radius: 999px; padding: 2px 8px; }
 [data-theme="duck"] .card .name .st { border: 0; background: var(--line); color: var(--sub); }
+[data-theme="duck"] .card .name .st.none { background: none; border: 1px dashed var(--line); }
 [data-theme="duck"] .card .name .st.reading { background: var(--pink); color: #8a4a36; }
 [data-theme="duck"] .card .name .st.done { background: var(--accent-soft); color: var(--accent-ink); }
 [data-theme="duck"] .ck b { border-radius: 8px; }
