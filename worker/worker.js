@@ -384,8 +384,9 @@ async function getWork(env, workId) {
       lastEdited: p.last_edited_time,
     }))
     .sort((a, b) => {
-      const an = typeof a.no === "number" ? a.no : Infinity;
-      const bn = typeof b.no === "number" ? b.no : Infinity;
+      // 회차 번호가 빈 회차(프롤로그 등)는 맨 위
+      const an = typeof a.no === "number" ? a.no : -Infinity;
+      const bn = typeof b.no === "number" ? b.no : -Infinity;
       return an - bn || a.title.localeCompare(b.title, "ko");
     });
 
