@@ -559,9 +559,8 @@ input, select, textarea { font-size: max(16px, 1em); }
 [data-theme="duck"] .duck-hero .stats button[data-stf="done"].on { background: #d9f0dc; }
 /* 접으면 오리가 앉을 만큼 흰 받침만 남김 */
 [data-theme="duck"] .duck-hero { transition: padding .2s; }
-[data-theme="duck"] .duck-hero.fold { padding: 0; height: 26px; }
+[data-theme="duck"] .duck-hero.fold { padding: 0; height: 64px; } /* 펼친 모양 그대로, 숫자만 숨김 */
 [data-theme="duck"] .duck-hero.fold .stats { display: none; }
-[data-theme="duck"] .duck-hero.fold img { top: -84px; }
 
 /* 숨긴 작품(숨김 칩에서 볼 때) */
 .card.hid { opacity: .6; }
