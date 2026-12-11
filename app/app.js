@@ -120,7 +120,11 @@ function setProgress(p) { $("#progress i").style.width = `${Math.max(0, Math.min
 function openDialog(html, onMount) {
   const d = $("#dlg");
   d.innerHTML = html;
+  // 폰에서 창을 열자마자 키보드·자동완성(예전에 친 글자)이 뜨지 않게
+  d.querySelectorAll("input, textarea").forEach(i => i.setAttribute("autocomplete", "off"));
   d.showModal();
+  const a = document.activeElement;
+  if (a && d.contains(a) && a.matches("input, textarea") && !a.hasAttribute("autofocus")) a.blur();
   d.onclick = e => { if (e.target === d) d.close(); };
   d.querySelectorAll("[data-close]").forEach(b => b.onclick = () => d.close());
   onMount?.(d);
@@ -2048,7 +2052,7 @@ async function viewVoices(workId) {
       if (k.startsWith("c:")) { if (v) p.characters[k.slice(2)] = v; } else if (k === "narrator" || k === "dialogue") p[k] = v;
     }
     if (!p.narrator) return toast("서술 목소리를 먼저 골라 주세요.");
-    openDialog(`<div class="stack"><h3>프리셋 이름</h3><input id="psName" maxlength="20" placeholder="예: 구글, 남/여" value="${esc(loaded?.name || "")}"><div class="row end"><button class="btn" data-close>취소</button><button class="btn primary" id="psOk">저장</button></div></div>`, d => {
+    openDialog(`<div class="stack"><h3>프리셋 이름</h3><input id="psName" autofocus maxlength="20" placeholder="예: 구글, 남/여" value="${esc(loaded?.name || "")}"><div class="row end"><button class="btn" data-close>취소</button><button class="btn primary" id="psOk">저장</button></div></div>`, d => {
       $("#psOk", d).onclick = async () => {
         const name = $("#psName", d).value.trim();
         if (!name) return toast("이름을 넣어 주세요.");
@@ -2761,7 +2765,7 @@ function openShelfEditor(onDone) {
   const draw = () => {
     $("#shList", d).innerHTML = items.length ? items.map((it, i) => `
       <div class="shelf-row">
-        <input value="${esc(it.name)}" data-i="${i}" maxlength="20">
+        <input value="${esc(it.name)}" data-i="${i}" maxlength="20" autocomplete="off">
         <button class="icon" data-up="${i}" ${i ? "" : "disabled"} aria-label="위로">↑</button>
         <button class="icon" data-down="${i}" ${i < items.length - 1 ? "" : "disabled"} aria-label="아래로">↓</button>
         <button class="icon" data-del="${i}" aria-label="지우기">✕</button>
