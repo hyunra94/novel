@@ -688,24 +688,27 @@ async function saveSettings(env, workId, body) {
 ------------------------------------------------------------ */
 
 async function getProgress(env) {
-  return (await stateGet(env, "progress")) || (await kv(env).get("progress", "json")) || { read: [], pos: {}, last: null };
+  return (await stateGet(env, "progress")) || (await kv(env).get("progress", "json")) || { read: [], pos: {}, last: null, unread: {}, readAt: {} };
 }
 
 async function mergeProgress(env, body) {
   const cur = await getProgress(env);
-  const read = new Set([...(cur.read || []), ...(Array.isArray(body.read) ? body.read : [])].map(String));
+  // 읽음 지우기: unread[id]=지운 때, readAt[id]=지운 뒤 다시 읽은 때 — 더 늦은 쪽이 이김
+  const maxMerge = (a, b) => { const o = { ...(a || {}) }; for (const [id, t] of Object.entries(b || {})) { const n = Number(t) || 0; if (/^[\w-]{1,40}$/.test(id) && n > (o[id] || 0)) o[id] = n; } return o; };
+  const unread = maxMerge(cur.unread, body.unread), readAt = maxMerge(cur.readAt, body.readAt);
+  const read = new Set([...(cur.read || []), ...(Array.isArray(body.read) ? body.read : [])].map(String).filter(id => !((unread[id] || 0) > (readAt[id] || 0))));
   const pos = { ...(cur.pos || {}) };
   for (const [id, v] of Object.entries(body.pos || {})) {
     if (!v || typeof v !== "object") continue;
     const at = Number(v.at) || 0;
-    if (at > (pos[id]?.at || 0)) pos[id] = { block: Number(v.block) || 0, pct: Math.min(100, Number(v.pct) || 0), at };
+    if (at > (pos[id]?.at || 0)) pos[id] = { block: Number(v.block) || 0, pct: Math.min(100, Number(v.pct) || 0), at, ...(v.clr ? { clr: 1 } : {}) };
   }
   let last = cur.last;
   if (body.last?.epId && (Number(body.last.at) || 0) > (last?.at || 0)) {
     const l = body.last;
     last = { workId: String(l.workId || ""), epId: String(l.epId), workTitle: String(l.workTitle || "").slice(0, 100), epTitle: String(l.epTitle || "").slice(0, 200), at: Number(l.at) };
   }
-  const next = { read: [...read].slice(-5000), pos, last };
+  const next = { read: [...read].slice(-5000), pos, last, unread, readAt };
   if (JSON.stringify(next) !== JSON.stringify(cur)) await statePut(env, "progress", next);
   return next;
 }

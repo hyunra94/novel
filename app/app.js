@@ -449,6 +449,22 @@ function markRead(epId) {
   if (read.has(epId)) return;
   read.add(epId);
   LS.set("nr.read", [...read]);
+  // 예전에 읽음을 지웠던 회차를 다시 다 읽었으면 그때를 남겨서 지운 기록을 이기게
+  const unread = LS.get("nr.unread", {});
+  if (unread[epId]) { const ra = LS.get("nr.readAt", {}); ra[epId] = Date.now(); LS.set("nr.readAt", ra); }
+  queueSync();
+}
+
+// 읽음 지우기: ✓·퍼센트를 없애고, 다른 기기에도 지운 것으로 맞춰지게 지운 때를 남김
+function clearRead(epIds) {
+  const now = Date.now(), ids = new Set(epIds);
+  LS.set("nr.read", LS.get("nr.read", []).filter(id => !ids.has(id)));
+  const unread = LS.get("nr.unread", {}), ra = LS.get("nr.readAt", {});
+  for (const id of ids) {
+    unread[id] = now; delete ra[id];
+    if (LS.get(`nr.pos.${id}`, null)) LS.set(`nr.pos.${id}`, { block: 0, pct: 0, at: now, clr: 1 });
+  }
+  LS.set("nr.unread", unread); LS.set("nr.readAt", ra);
   queueSync();
 }
 
@@ -457,17 +473,21 @@ function localProgress() {
   for (const k of Object.keys(localStorage)) {
     if (!k.startsWith("nr.pos.")) continue;
     const v = LS.get(k, null);
-    if (v?.at) pos[k.slice(7)] = { block: v.block || 0, pct: v.pct || 0, at: v.at };
+    if (v?.at) pos[k.slice(7)] = { block: v.block || 0, pct: v.pct || 0, at: v.at, ...(v.clr ? { clr: 1 } : {}) };
   }
-  return { read: LS.get("nr.read", []), pos, last: LS.get("nr.last", null) };
+  return { read: LS.get("nr.read", []), pos, last: LS.get("nr.last", null), unread: LS.get("nr.unread", {}), readAt: LS.get("nr.readAt", {}) };
 }
 
 function applyProgress(p) {
   if (!p) return;
-  LS.set("nr.read", [...new Set([...LS.get("nr.read", []), ...(p.read || [])])]);
+  const unread = { ...LS.get("nr.unread", {}) }, ra = { ...LS.get("nr.readAt", {}) };
+  for (const [id, t] of Object.entries(p.unread || {})) if (t > (unread[id] || 0)) unread[id] = t;
+  for (const [id, t] of Object.entries(p.readAt || {})) if (t > (ra[id] || 0)) ra[id] = t;
+  LS.set("nr.unread", unread); LS.set("nr.readAt", ra);
+  LS.set("nr.read", [...new Set([...LS.get("nr.read", []), ...(p.read || [])])].filter(id => !((unread[id] || 0) > (ra[id] || 0))));
   for (const [id, v] of Object.entries(p.pos || {})) {
     const cur = LS.get(`nr.pos.${id}`, {});
-    if ((v.at || 0) > (cur.at || 0)) LS.set(`nr.pos.${id}`, { ...cur, block: v.block, pct: v.pct, at: v.at });
+    if ((v.at || 0) > (cur.at || 0)) { const n = { ...cur, block: v.block, pct: v.pct, at: v.at }; if (v.clr) { n.clr = 1; delete n.listenBlock; } else delete n.clr; LS.set(`nr.pos.${id}`, n); }
   }
   const last = LS.get("nr.last", null);
   if (p.last?.epId && (p.last.at || 0) > (last?.at || 0)) {
@@ -495,7 +515,7 @@ async function pullProgress() {
 
 function epProgress(epId) {
   const p = LS.get(`nr.pos.${epId}`, null);
-  return p ? p.pct || 0 : null; // null = 한 번도 안 연 회차
+  return p && !p.clr ? p.pct || 0 : null; // null = 한 번도 안 연 회차(또는 읽음을 지운 회차)
 }
 
 async function viewWork(workId) {
@@ -534,11 +554,36 @@ async function viewWork(workId) {
             ${reading ? `<div class="bar-mini"><i style="width:${pct}%"></i></div>` : ""}
           </div>${cks ? `<div class="cks">${cks}</div>` : ""}</div>`;
       }).join("") || '<div class="empty">회차가 없어요</div>'}</div>
+      ${work.episodes.some(e => read.has(e.id) || epProgress(e.id) != null) ? '<p class="muted" style="text-align:center;margin-top:16px"><button class="btn small" id="clearReadAll">이 작품 읽은 기록 모두 지우기</button><br><small>회차 하나만 지우려면 그 회차를 길게 누르세요</small></p>' : ""}
       ${hidden ? `<p class="muted" style="text-align:center;margin-top:16px"><button class="btn small" id="togglePlanned">${prefs.hidePlanned ? `기획 중인 회차 ${hidden}개 보기` : "기획 중인 회차 숨기기"}</button></p>` : ""}`;
-    view.querySelectorAll(".ep").forEach(el => el.onclick = e => {
-      if (e.target.closest("[data-ck]")) return;
-      location.hash = `/ep/${workId}/${el.dataset.id}`;
+    // 길게 누르면 그 회차 읽음 지우기
+    const askClear = el => {
+      const ep = work.episodes.find(x => x.id === el.dataset.id);
+      if (!ep || !(read.has(ep.id) || epProgress(ep.id) != null)) return toast("아직 읽은 기록이 없는 회차예요");
+      if (!confirm(`"${ep.title}" 읽은 기록(✓·퍼센트)을 지울까요?`)) return;
+      clearRead([ep.id]);
+      if (LS.get(`nr.lastep.${workId}`, null) === ep.id) localStorage.removeItem(`nr.lastep.${workId}`);
+      render(work); toast("읽은 기록을 지웠어요");
+    };
+    view.querySelectorAll(".ep").forEach(el => {
+      let timer = null, longed = false;
+      const cancel = () => clearTimeout(timer);
+      el.addEventListener("touchstart", e => { if (e.target.closest("[data-ck]")) return; longed = false; timer = setTimeout(() => { longed = true; navigator.vibrate?.(15); askClear(el); }, 550); }, { passive: true });
+      el.addEventListener("touchmove", cancel, { passive: true });
+      el.addEventListener("touchend", cancel);
+      el.addEventListener("contextmenu", e => { e.preventDefault(); if (!longed) askClear(el); });
+      el.onclick = e => {
+        if (longed) { longed = false; return; }
+        if (e.target.closest("[data-ck]")) return;
+        location.hash = `/ep/${workId}/${el.dataset.id}`;
+      };
     });
+    if ($("#clearReadAll")) $("#clearReadAll").onclick = () => {
+      if (!confirm(`"${work.title}"의 모든 회차 읽은 기록(✓·퍼센트·여기까지 읽음)을 지울까요?`)) return;
+      clearRead(work.episodes.map(e => e.id));
+      localStorage.removeItem(`nr.lastep.${workId}`);
+      render(work); toast("이 작품 읽은 기록을 모두 지웠어요");
+    };
     view.querySelectorAll("[data-ck]").forEach(b => b.onclick = e => { e.stopPropagation(); toggleCheck(workId, b.dataset.ep, b.dataset.ck, b); });
     view.querySelectorAll("[data-r]").forEach(el => el.onclick = () => { filter = el.dataset.r; LS.set(`nr.filter.${workId}`, filter); render(work); });
     if ($("#cont")) $("#cont").onclick = () => location.hash = `/ep/${workId}/${lastEp.id}`;
@@ -760,6 +805,7 @@ function saveReadPos() {
   const max = document.documentElement.scrollHeight - window.innerHeight;
   const pct = Math.round(max > 0 ? (window.scrollY / max) * 100 : 100);
   const prev = LS.get(`nr.pos.${reader.epId}`, {});
+  delete prev.clr;
   LS.set(`nr.pos.${reader.epId}`, { ...prev, block: firstVisibleBlock(), pct: Math.max(pct, prev.pct || 0), at: Date.now() });
   if (pct > 97) markRead(reader.epId);
   queueSync();
