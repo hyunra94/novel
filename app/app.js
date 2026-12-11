@@ -20,9 +20,11 @@ const LS = {
 const DEFAULT_API = "https://novelreader.hyunra94.workers.dev";
 let cfg = LS.get("nr.cfg", { apiBase: "", apiKey: "" });
 const prefs = Object.assign({
-  fontSize: 18, lineHeight: 1.9, theme: "paper", font: "gowun", showNames: true,
+  fontSize: 18, lineHeight: 1.9, theme: "duck", font: "gowun", showNames: true,
   hidePlanned: true, autoNext: true, follow: true, speed: 1, mode: "auto", oneVoice: false, preset: "", engRate: { azure: 1.15 }, autoCpm: 600,
 }, LS.get("nr.prefs", {}));
+// 기본 테마를 오리로 바꾼 뒤 처음 열 때 한 번: 예전 기본(종이)이던 기기도 오리로
+if (!prefs.duckDefault) { if (prefs.theme === "paper") prefs.theme = "duck"; prefs.duckDefault = 1; LS.set("nr.prefs", prefs); }
 const savePrefs = () => LS.set("nr.prefs", prefs);
 
 const FONTS = {
@@ -315,7 +317,7 @@ async function viewWorks() {
       <button class="chip ${stFilter === "all" ? "on" : ""}" data-stf="all">모두</button>
       ${Object.entries(ST_NAMES).map(([k, n]) => `<button class="chip ${stFilter === k ? "on" : ""}" data-stf="${k}">${n} ${stCount(k)}</button>`).join("")}
     </div>`;
-    const MARKS = { all: "모두", s2: "★ 극호", s1: "☆ 나름", done: "완결", ongoing: "미완결" };
+    const MARKS = { all: "모두", s2: "★", s1: "☆", done: "완결", ongoing: "미완결" };
     let mkFilter = LS.get("nr.markFilter", "all");
     if (!MARKS[mkFilter]) mkFilter = "all";
     const mkPass = (w, k) => k === "all" || (k === "s2" ? starOf(w.id) === 2 : k === "s1" ? starOf(w.id) === 1 : finOf(w.id) === k);
@@ -360,7 +362,7 @@ async function viewWorks() {
     view.querySelectorAll("[data-star]").forEach(el => el.onclick = () => {
       const id = el.dataset.star, next = (starOf(id) + 1) % 3;
       setStar(id, next); saveShelvesLocal(); render(lastWorks);
-      toast(next ? `${STAR_NAMES[next]}(으)로 표시했어요`.replace("(으)로", next === 2 ? "로" : "으로") : "별표를 뺐어요");
+      toast(next ? `${STAR_NAMES[next]} 표시했어요` : "별표를 뺐어요");
     });
     view.querySelectorAll("[data-fin]").forEach(el => el.onclick = () => {
       const id = el.dataset.fin, order = Object.keys(FIN_NAMES);
@@ -2756,7 +2758,7 @@ function setSt(id, v) {
 }
 // 완결 여부, 별표(1 = ☆ 나름, 2 = ★ 극호) — 분류와 따로
 const FIN_NAMES = { none: "미정", ongoing: "미완결", done: "완결" };
-const STAR_NAMES = { 0: "없음", 1: "☆ 나름", 2: "★ 극호" };
+const STAR_NAMES = { 0: "없음", 1: "☆", 2: "★" };
 const finOf = id => shelves.fin?.[id] || "none";
 const starOf = id => shelves.star?.[id] || 0;
 function setFin(id, v) { if (v === "none") delete shelves.fin[id]; else shelves.fin[id] = v; }
