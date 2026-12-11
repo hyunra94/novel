@@ -1684,7 +1684,7 @@ function isPlaying() {
 }
 
 function updatePlayButton() {
-  $("#plPlay").textContent = isPlaying() ? "❚❚" : "▶";
+  $("#plPlay").textContent = isPlaying() ? "❚❚" : "▶"; $("#plPlay").classList.toggle("playing", isPlaying());
   $("#plSpeed").textContent = `${Number.isInteger(prefs.speed) ? prefs.speed.toFixed(1) : prefs.speed}×`;
   if ("mediaSession" in navigator) navigator.mediaSession.playbackState = isPlaying() ? "playing" : "paused";
 }

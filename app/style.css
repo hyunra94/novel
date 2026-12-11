@@ -338,3 +338,45 @@ input, select, textarea { font-size: max(16px, 1em); }
 
 /* 빈 화면에 오리 */
 [data-theme="duck"] .empty::before { content: ""; display: block; width: 130px; height: 82px; margin: 0 auto 12px; background: url(duck.png) center / contain no-repeat; opacity: .95; }
+
+/* 오리 테마 아이콘: 글자 아이콘 대신 둥근 선 그림 (오리 테마에서만) */
+[data-theme="duck"] #goSettings,
+[data-theme="duck"] #rfBtn, [data-theme="duck"] #rReload,
+[data-theme="duck"] #wMarks, [data-theme="duck"] #rMarks,
+[data-theme="duck"] #goVoices,
+[data-theme="duck"] #rListen,
+[data-theme="duck"] #rAuto,
+[data-theme="duck"] #back,
+[data-theme="duck"] #plBack,
+[data-theme="duck"] #plFwd,
+[data-theme="duck"] #plMore, [data-theme="duck"] .card .more,
+[data-theme="duck"] #plPlay,
+[data-theme="duck"] #plPlay.playing { font-size: 0; }
+[data-theme="duck"] #goSettings::before,
+[data-theme="duck"] #rfBtn::before, [data-theme="duck"] #rReload::before,
+[data-theme="duck"] #wMarks::before, [data-theme="duck"] #rMarks::before,
+[data-theme="duck"] #goVoices::before,
+[data-theme="duck"] #rListen::before,
+[data-theme="duck"] #rAuto::before,
+[data-theme="duck"] #back::before,
+[data-theme="duck"] #plBack::before,
+[data-theme="duck"] #plFwd::before,
+[data-theme="duck"] #plMore::before, [data-theme="duck"] .card .more::before,
+[data-theme="duck"] #plPlay::before,
+[data-theme="duck"] #plPlay.playing::before { content: ""; display: block; width: 24px; height: 24px; background: center / contain no-repeat; }
+[data-theme="duck"] #back::before { width: 26px; height: 26px; }
+[data-theme="duck"] #plPlay::before { width: 22px; height: 22px; }
+[data-theme="duck"] .card .more::before { width: 20px; height: 20px; }
+[data-theme="duck"] #rLook { font-size: 15px; font-weight: 800; color: #5a4630; }
+[data-theme="duck"] #goSettings::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235a4630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20fill%3D%22%23ffd95e%22%20d%3D%22M12.22%202h-.44a2%202%200%200%200-2%202v.18a2%202%200%200%201-1%201.73l-.43.25a2%202%200%200%201-2%200l-.15-.08a2%202%200%200%200-2.73.73l-.22.38a2%202%200%200%200%20.73%202.73l.15.1a2%202%200%200%201%201%201.72v.51a2%202%200%200%201-1%201.74l-.15.09a2%202%200%200%200-.73%202.73l.22.38a2%202%200%200%200%202.73.73l.15-.08a2%202%200%200%201%202%200l.43.25a2%202%200%200%201%201%201.73V20a2%202%200%200%200%202%202h.44a2%202%200%200%200%202-2v-.18a2%202%200%200%201%201-1.73l.43-.25a2%202%200%200%201%202%200l.15.08a2%202%200%200%200%202.73-.73l.22-.39a2%202%200%200%200-.73-2.73l-.15-.08a2%202%200%200%201-1-1.74v-.5a2%202%200%200%201%201-1.74l.15-.09a2%202%200%200%200%20.73-2.73l-.22-.38a2%202%200%200%200-2.73-.73l-.15.08a2%202%200%200%201-2%200l-.43-.25a2%202%200%200%201-1-1.73V4a2%202%200%200%200-2-2z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22%20fill%3D%22%23fffdf8%22%2F%3E%3C%2Fsvg%3E"); }
+[data-theme="duck"] #rfBtn::before, [data-theme="duck"] #rReload::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235a4630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2012a9%209%200%200%201%209-9%209.75%209.75%200%200%201%206.74%202.74L21%208%22%2F%3E%3Cpath%20d%3D%22M21%203v5h-5%22%2F%3E%3Cpath%20d%3D%22M21%2012a9%209%200%200%201-9%209%209.75%209.75%200%200%201-6.74-2.74L3%2016%22%2F%3E%3Cpath%20d%3D%22M8%2016H3v5%22%2F%3E%3C%2Fsvg%3E"); }
+[data-theme="duck"] #wMarks::before, [data-theme="duck"] #rMarks::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235a4630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20fill%3D%22%23ffb8a8%22%20d%3D%22m19%2021-7-4-7%204V5a2%202%200%200%201%202-2h10a2%202%200%200%201%202%202v16z%22%2F%3E%3C%2Fsvg%3E"); }
+[data-theme="duck"] #goVoices::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235a4630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%229%22%20y%3D%222%22%20width%3D%226%22%20height%3D%2212%22%20rx%3D%223%22%20fill%3D%22%23ffd95e%22%2F%3E%3Cpath%20d%3D%22M19%2010v2a7%207%200%200%201-14%200v-2%22%2F%3E%3Cpath%20d%3D%22M12%2019v3%22%2F%3E%3C%2Fsvg%3E"); }
+[data-theme="duck"] #rListen::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235a4630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2016v-4a9%209%200%200%201%2018%200v4%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%2214%22%20width%3D%225%22%20height%3D%227%22%20rx%3D%222%22%20fill%3D%22%23ffd95e%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2214%22%20width%3D%225%22%20height%3D%227%22%20rx%3D%222%22%20fill%3D%22%23ffd95e%22%2F%3E%3C%2Fsvg%3E"); }
+[data-theme="duck"] #rAuto::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235a4630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229.5%22%20fill%3D%22%23bcd6ff%22%2F%3E%3Cpath%20d%3D%22M12%207.5v8.5%22%2F%3E%3Cpath%20d%3D%22m8%2012.5%204%204%204-4%22%2F%3E%3C%2Fsvg%3E"); }
+[data-theme="duck"] #back::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235a4630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m15%2018-6-6%206-6%22%20stroke-width%3D%222.4%22%2F%3E%3C%2Fsvg%3E"); }
+[data-theme="duck"] #plBack::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235a4630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2012a9%209%200%201%200%209-9%209.75%209.75%200%200%200-6.74%202.74L3%208%22%2F%3E%3Cpath%20d%3D%22M3%203v5h5%22%2F%3E%3C%2Fsvg%3E"); }
+[data-theme="duck"] #plFwd::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235a4630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M21%2012a9%209%200%201%201-9-9%209.75%209.75%200%200%201%206.74%202.74L21%208%22%2F%3E%3Cpath%20d%3D%22M21%203v5h-5%22%2F%3E%3C%2Fsvg%3E"); }
+[data-theme="duck"] #plMore::before, [data-theme="duck"] .card .more::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235a4630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%225%22%20cy%3D%2212%22%20r%3D%221.6%22%20fill%3D%22%235a4630%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%221.6%22%20fill%3D%22%235a4630%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2212%22%20r%3D%221.6%22%20fill%3D%22%235a4630%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E"); }
+[data-theme="duck"] #plPlay::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235a4630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%205.2v13.6a1%201%200%200%200%201.5.86l11-6.8a1%201%200%200%200%200-1.72l-11-6.8A1%201%200%200%200%208%205.2z%22%20fill%3D%22%235a4630%22%2F%3E%3C%2Fsvg%3E"); }
+[data-theme="duck"] #plPlay.playing::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235a4630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%226%22%20y%3D%225%22%20width%3D%224%22%20height%3D%2214%22%20rx%3D%221.2%22%20fill%3D%22%235a4630%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%225%22%20width%3D%224%22%20height%3D%2214%22%20rx%3D%221.2%22%20fill%3D%22%235a4630%22%2F%3E%3C%2Fsvg%3E"); }
