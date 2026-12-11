@@ -266,3 +266,12 @@ input, select, textarea { font-size: max(16px, 1em); }
 .reader figure.pic.broken img { display: none; }
 .reader figure.pic.broken::before { content: "그림을 불러오지 못했어요"; font-size: .85em; color: var(--sub); }
 .reader figure.pic figcaption { margin-top: .5em; font-size: .85em; color: var(--sub); }
+
+/* 두 번 눌러 가리기: "불러오는 중" 화면 */
+#cover { display: none; }
+#cover.on { display: flex; position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: var(--bg); color: var(--sub); z-index: 2147483647; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+#cover .spin { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--sub); border-radius: 50%; animation: nr-cover-spin .9s linear infinite; }
+#cover p { margin: 0; font-size: 14px; }
+@keyframes nr-cover-spin { to { transform: rotate(360deg); } }

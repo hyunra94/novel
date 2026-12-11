@@ -803,7 +803,7 @@ function autoTick(now) {
   }
   if (!location.hash.startsWith("#/ep/") || !$("#art")) return stopAuto();
   if (isPlaying()) return stopAuto();
-  if (auto.paused || auto.touching || $("#dlg").open || !$("#bubble").hidden || now < auto.holdUntil) { auto.y = window.scrollY; return; }
+  if (auto.paused || auto.touching || $("#dlg").open || coverOn() || !$("#bubble").hidden || now < auto.holdUntil) { auto.y = window.scrollY; return; }
   // 그 사이 손으로 옮겼으면 그 자리에서 이어서
   if (Math.abs(window.scrollY - auto.y) > 3) auto.y = window.scrollY;
 
@@ -955,6 +955,7 @@ function showEpNav() {
 }
 
 function onArticleTap(e) {
+  if (coverOn() || performance.now() - coverAt < 600) return hideBubble(); // 두 번 눌러 가린/푼 직후의 클릭
   if (window.getSelection()?.toString()) return;
   showEpInfo();
   const el = e.target.closest("[data-i]");
@@ -2477,6 +2478,40 @@ document.addEventListener("visibilitychange", () => {
   document.body.classList.remove("veil");
   if (lockOn() && hiddenAt && Date.now() - hiddenAt > RELOCK_MS) { hideBubble(); showLock(); }
 });
+
+/* ---------------- 두 번 눌러 가리기 ----------------
+   소설을 읽는 티가 나지 않게, 아무 곳이나 두 번 빠르게 누르면 "불러오는 중…" 화면으로 덮는다.
+   다시 두 번 누르면 원래대로. 듣던 소리와 자동 스크롤 위치는 그대로(자동 스크롤은 가린 동안 멈춤).
+   popover로 띄워서 열려 있던 창(dialog)보다도 위에 덮인다.
+---------------------------------------------------- */
+const cover = document.createElement("div");
+cover.id = "cover";
+cover.setAttribute("popover", "manual");
+cover.innerHTML = '<div class="spin"></div><p>불러오는 중…</p>';
+document.body.append(cover);
+let coverAt = 0;
+function coverOn() { return cover.classList.contains("on"); }
+function setCover(on) {
+  coverAt = performance.now();
+  hideBubble();
+  window.getSelection()?.removeAllRanges();
+  cover.classList.toggle("on", on);
+  try { on ? cover.showPopover() : cover.hidePopover(); } catch { /* popover 없는 브라우저는 z-index로 */ }
+  if (!on && auto.on) { auto.y = window.scrollY; auto.last = 0; auto.holdUntil = performance.now() + 800; }
+}
+let lastTap = { t: 0, x: 0, y: 0 };
+document.addEventListener("pointerup", e => {
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  const now = performance.now();
+  // 버튼·입력칸·창 안에서 두 번 누른 건 가리기로 치지 않음 (속도 버튼 연타 등)
+  if (!coverOn() && e.target.closest?.("button, a, input, textarea, select, label, [contenteditable], dialog, #player, #autobar, #bubble")) { lastTap.t = 0; return; }
+  if (now - lastTap.t < 350 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) {
+    lastTap.t = 0;
+    setCover(!coverOn());
+    return;
+  }
+  lastTap = { t: now, x: e.clientX, y: e.clientY };
+}, true);
 
 /* ---------------- 앱 설치 ---------------- */
 
