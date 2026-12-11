@@ -31,7 +31,7 @@ const FONTS = {
   noto: { label: "본명조", css: '"Noto Serif KR", serif', url: "https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&display=swap" },
   sans: { label: "고딕", css: 'var(--ui)', url: "" },
 };
-const THEMES = { paper: "종이", white: "흰색", dark: "어두움", black: "검정" };
+const THEMES = { paper: "종이", white: "흰색", dark: "어두움", black: "검정", duck: "오리" };
 const NOTION_COLORS = { default: "#8a8a8a", gray: "#8a8a8a", brown: "#9a6b4f", orange: "#d9730d", yellow: "#b8920a", green: "#448361", blue: "#337ea9", purple: "#9065b0", pink: "#c14c8a", red: "#d44c47" };
 const ENGINE_LABEL = { google: "Google", azure: "Azure", elevenlabs: "ElevenLabs" };
 
@@ -333,8 +333,12 @@ async function viewWorks() {
       const ws = inShelf(n);
       return ws.length ? `<h2 class="sec">${n === NONE ? "분류 없음" : esc(n)}</h2>${ws.map(card).join("")}` : "";
     }).join("");
+    const h = new Date().getHours();
+    const hi = h < 5 ? "늦은 밤이에요" : h < 11 ? "좋은 아침이에요!" : h < 17 ? "좋은 오후예요!" : h < 21 ? "좋은 저녁이에요!" : "편안한 밤이에요";
+    const hero = works ? `<div class="duck-hero"><img src="duck.png" alt=""><b>${hi}</b><span>오늘도 천천히 (˘ᵕ˘)♡</span>
+      <div class="stats"><div><i>${stCount("reading")}</i>읽는 중</div><div><i>${stCount("none")}</i>안 읽음</div><div><i>${stCount("done")}</i>다 읽음</div></div></div>` : "";
     const mockBar = cfg.apiBase === "mock" ? `<div class="card mock-bar"><div class="grow"><b>예시로 둘러보는 중</b><div class="muted">진짜 소설이 아니에요</div></div><button class="btn primary small" id="mockExit">예시 끝내기</button></div>` : "";
-    view.innerHTML = mockBar + cont + (works ? `<h2 class="sec">작품</h2>${stChips}${chips}` : "") + body;
+    view.innerHTML = mockBar + hero + cont + (works ? `<h2 class="sec">작품</h2>${stChips}${chips}` : "") + body;
     $("#mockExit")?.addEventListener("click", exitMock);
     view.querySelectorAll("[data-go]").forEach(el => el.onclick = e => {
       if (e.target.closest("[data-more]")) return;
@@ -2169,6 +2173,8 @@ function viewSettings() {
       <div class="muted">${cfg.apiBase === "mock" ? "예시 데이터로 보는 중" : esc(cfg.apiBase)}</div>
       <div class="row" style="margin-top:10px"><button class="btn small" id="stRe">${cfg.apiBase === "mock" ? "예시 끝내기" : "연결 바꾸기"}</button></div>
     </div>
+    <h2 class="sec">화면</h2>
+    <div class="card"><div class="field"><label>테마</label><div class="seg" id="stTheme">${Object.entries(THEMES).map(([k, v]) => `<button data-v="${k}" class="${prefs.theme === k ? "on" : ""}">${v}</button>`).join("")}</div></div></div>
     <h2 class="sec">앱 잠금</h2>
     <div class="card">
       <p class="muted" style="margin-top:0">${lockOn() ? "켜짐 · 앱을 열 때와 1분 넘게 다른 화면에 있다 돌아올 때 비밀번호를 물어요." : "꺼짐 · 이 기기에서 앱을 열 때마다 물어볼 비밀번호를 정할 수 있어요."}</p>
@@ -2190,6 +2196,10 @@ function viewSettings() {
     <h2 class="sec">사용량</h2>
     <div class="card" id="stUsage"><p class="muted">불러오는 중…</p></div>`;
   $("#stRe").onclick = () => cfg.apiBase === "mock" ? exitMock() : go("/setup");
+  $("#stTheme").querySelectorAll("[data-v]").forEach(b => b.onclick = () => {
+    prefs.theme = b.dataset.v; savePrefs(); applyLook();
+    $("#stTheme").querySelectorAll("[data-v]").forEach(x => x.classList.toggle("on", x === b));
+  });
   $("#stClearAudio").onclick = async () => {
     await caches.delete("nr-audio"); await caches.delete("nr-chunks");
     Object.keys(localStorage).filter(k => k.startsWith("nr.am.")).forEach(k => localStorage.removeItem(k));
