@@ -327,12 +327,12 @@ input, select, textarea { font-size: max(16px, 1em); }
 
 /* 메인 인사 카드: 오리가 카드 위로 고개를 내밂 (오리 테마에서만 보임) */
 .duck-hero { display: none; }
-[data-theme="duck"] .duck-hero { display: block; position: relative; margin: 56px 0 14px; padding: 46px 16px 16px; text-align: center;
+[data-theme="duck"] .duck-hero { display: block; position: relative; margin: 56px 0 14px; padding: 40px 14px 14px; text-align: center;
   background: var(--card); border-radius: 26px; box-shadow: 0 2px 12px rgba(190, 150, 90, .10); }
 [data-theme="duck"] .duck-hero img { position: absolute; left: 50%; top: -62px; width: 150px; transform: translateX(-50%); pointer-events: none; }
 [data-theme="duck"] .duck-hero b { display: block; font-size: 19px; font-weight: 800; }
 [data-theme="duck"] .duck-hero span { display: block; margin-top: 4px; font-size: 13px; color: var(--sub); }
-[data-theme="duck"] .duck-hero .stats { display: flex; gap: 8px; margin-top: 14px; }
+[data-theme="duck"] .duck-hero .stats { display: flex; gap: 8px; }
 [data-theme="duck"] .duck-hero .stats div { flex: 1; background: var(--bg); border-radius: 16px; padding: 10px 4px; font-size: 12px; color: var(--sub); }
 [data-theme="duck"] .duck-hero .stats div i { display: block; font-style: normal; font-size: 18px; font-weight: 800; color: var(--text); }
 

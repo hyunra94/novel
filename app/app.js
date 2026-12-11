@@ -333,9 +333,7 @@ async function viewWorks() {
       const ws = inShelf(n);
       return ws.length ? `<h2 class="sec">${n === NONE ? "분류 없음" : esc(n)}</h2>${ws.map(card).join("")}` : "";
     }).join("");
-    const h = new Date().getHours();
-    const hi = h < 5 ? "늦은 밤이에요" : h < 11 ? "좋은 아침이에요!" : h < 17 ? "좋은 오후예요!" : h < 21 ? "좋은 저녁이에요!" : "편안한 밤이에요";
-    const hero = works ? `<div class="duck-hero"><img src="duck.png" alt=""><b>${hi}</b><span>오늘도 천천히 (˘ᵕ˘)♡</span>
+    const hero = works ? `<div class="duck-hero"><img src="duck.png" alt="">
       <div class="stats"><div><i>${stCount("reading")}</i>읽는 중</div><div><i>${stCount("none")}</i>안 읽음</div><div><i>${stCount("done")}</i>다 읽음</div></div></div>` : "";
     const mockBar = cfg.apiBase === "mock" ? `<div class="card mock-bar"><div class="grow"><b>예시로 둘러보는 중</b><div class="muted">진짜 소설이 아니에요</div></div><button class="btn primary small" id="mockExit">예시 끝내기</button></div>` : "";
     view.innerHTML = mockBar + hero + cont + (works ? `<h2 class="sec">작품</h2>${stChips}${chips}` : "") + body;
