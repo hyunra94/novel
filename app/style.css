@@ -564,3 +564,11 @@ input, select, textarea { font-size: max(16px, 1em); }
 
 /* 숨긴 작품(숨김 칩에서 볼 때) */
 .card.hid { opacity: .6; }
+
+/* 잠금 화면: 참고 그림 색(흰 바탕 + 먹선)으로 — 파스텔 칸 대신 */
+[data-theme="duck"] .pin-pad button, [data-theme="duck"] .pin-pad button:nth-child(3n+2), [data-theme="duck"] .pin-pad button:nth-child(3n), [data-theme="duck"] .pin-pad button[data-n="0"] {
+  background: #fffdf8; border: 1.5px solid var(--ink); border-radius: 14px 17px 13px 18px / 17px 13px 18px 14px; box-shadow: var(--sk); }
+[data-theme="duck"] .pin-pad button:active { background: var(--accent-soft); }
+[data-theme="duck"] .pin-pad button.pin-del, [data-theme="duck"] .pin-pad button.pin-ok { background: none; border: 0; box-shadow: none; }
+[data-theme="duck"] .pin-dots i { border: 1.5px solid var(--ink); border-radius: 50%; }
+[data-theme="duck"] .pin-dots i.on { background: var(--ink); border-color: var(--ink); }
