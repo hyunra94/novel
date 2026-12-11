@@ -643,7 +643,9 @@ async function viewReader(workId, epId, jumpBlock = null) {
   LS.set("nr.last", { ...ctx, workId, epId, workTitle: work?.title || "", epTitle: ep.title, at: Date.now() });
   LS.set(`nr.lastep.${workId}`, epId);
   queueSync();
-  if (workId && stOf(workId) === "none") { setSt(workId, "reading"); saveShelvesLocal(); }
+  // 회차 번호가 있는 회차를 열 때만 '읽는 중'으로 (번호 빈 프롤로그·외전 등은 그대로)
+  const epNo = work?.episodes?.find(e => e.id === epId)?.no;
+  if (workId && typeof epNo === "number" && stOf(workId) === "none") { setSt(workId, "reading"); saveShelvesLocal(); }
 
   // 노션에서 바뀌었으면 조용히 새로 고침
   if (cfg.apiBase !== "mock") {
