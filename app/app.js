@@ -372,7 +372,7 @@ async function viewWorks() {
     };
     $("#wq")?.addEventListener("input", e => { workQuery = e.target.value; applyQuery(); });
     applyQuery();
-    view.querySelectorAll("[data-vf]").forEach(el => el.onclick = () => { LS.set("nr.viewFilter", el.dataset.vf); render(lastWorks); });
+    view.querySelectorAll("[data-vf]").forEach(el => el.onclick = () => { LS.set("nr.viewFilter", el.dataset.vf === vf ? "all" : el.dataset.vf); render(lastWorks); }); // 고른 칩을 다시 누르면 전체
     view.querySelectorAll("[data-star]").forEach(el => el.onclick = () => {
       const id = el.dataset.star, next = (starOf(id) + 1) % 3;
       setStar(id, next); saveShelvesLocal(); render(lastWorks);
