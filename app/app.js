@@ -1000,7 +1000,11 @@ function showEpInfo() {
 
 function goEp(where) {
   if (where === "list") goUp(`/work/${reader.workId}`);
-  else if (reader[where]) go(`/ep/${reader.workId}/${reader[where].id}`, { replace: true });
+  else if (reader[where]) {
+    // 다음 화로 넘기면 예전에 읽은 자리 말고 맨 위(0%)부터 — 퍼센트도 새로 쌓임
+    if (where === "next") { LS.set(`nr.pos.${reader.next.id}`, { block: 0, pct: 0, at: Date.now() }); queueSync(); }
+    go(`/ep/${reader.workId}/${reader[where].id}`, { replace: true });
+  }
 }
 
 // 본문을 누르면 아래쪽에 "이전 화 · 목록 · 다음 화"가 잠깐 뜬다
