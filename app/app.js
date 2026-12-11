@@ -337,7 +337,8 @@ async function viewWorks() {
       : (k === "done" || k === "ongoing") ? finOf(w.id) === k
       : k.slice(3) === NONE ? !shelvesOf(w.id).length : shelvesOf(w.id).includes(k.slice(3));
     const byStatus = pool.filter(w => stFilter === "all" || stOf(w.id) === stFilter);
-    const all = byStatus.filter(w => vPass(w, vf));
+    // 다 읽은 작품은 아래로 (그 안에서는 원래 순서 그대로)
+    const all = byStatus.filter(w => vPass(w, vf)).sort((a, b) => (stOf(a.id) === "done") - (stOf(b.id) === "done"));
     const chips = `<div class="chips view-chips">${VIEWS.map(([k, n], i) => (i === 5 ? '<span class="chip-sep"></span>' : "")
       + `<button class="chip ${vf === k ? "on" : ""}" data-vf="${esc(k)}">${esc(n)}${k === "all" ? "" : ` <small>${k === "hidden" ? hidCount : byStatus.filter(w => vPass(w, k)).length}</small>`}</button>`).join("")}
       <button class="chip add" id="shelfEdit">${shelves.list.length ? "✎ 분류" : "＋ 분류"}</button></div>`;
