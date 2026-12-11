@@ -583,3 +583,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 [data-theme="duck"] #goSearch::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235a4630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2210.5%22%20cy%3D%2210.5%22%20r%3D%226.5%22%20fill%3D%22%23fffdf8%22%2F%3E%3Cpath%20d%3D%22m20%2020-4.6-4.6%22%2F%3E%3C%2Fsvg%3E"); }
 .search[hidden] { display: none; }
 .ep { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* 별표 없음은 아주 흐리게 — ☆(빈 별)과 헷갈리지 않게 */
+.card .star.s0 { opacity: .35; font-size: 18px; }
+[data-theme="duck"] .card .star.s0 { -webkit-text-stroke: 0; color: #c9bba3; opacity: .45; font-size: 20px; }
+[data-theme="duck"] .card .star.s1 { color: var(--ink); -webkit-text-stroke: 0; }
