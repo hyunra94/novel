@@ -21,7 +21,7 @@ const DEFAULT_API = "https://novelreader.hyunra94.workers.dev";
 let cfg = LS.get("nr.cfg", { apiBase: "", apiKey: "" });
 const prefs = Object.assign({
   fontSize: 18, lineHeight: 1.9, theme: "duck", font: "gowun", showNames: true,
-  hidePlanned: true, autoNext: true, follow: true, speed: 1, mode: "auto", oneVoice: false, preset: "", engRate: { azure: 1.15 }, autoCpm: 600,
+  autoNext: true, follow: true, speed: 1, mode: "auto", oneVoice: false, preset: "", engRate: { azure: 1.15 }, autoCpm: 600,
 }, LS.get("nr.prefs", {}));
 // 기본 테마를 오리로 바꾼 뒤 처음 열 때 한 번: 예전 기본(종이)이던 기기도 오리로
 if (!prefs.duckDefault) { if (prefs.theme === "paper") prefs.theme = "duck"; prefs.duckDefault = 1; LS.set("nr.prefs", prefs); }
@@ -530,9 +530,8 @@ async function viewWork(workId) {
     $("#title").textContent = work.title || "회차";
     const read = new Set(LS.get("nr.read", []));
     const routes = ["전체", ...work.routes.map(r => r.name)];
-    let eps = work.episodes.filter(e => !(prefs.hidePlanned && e.status === "기획"));
+    let eps = work.episodes;
     if (filter !== "전체") eps = eps.filter(e => e.route === filter);
-    const hidden = work.episodes.filter(e => e.status === "기획").length;
     const last = LS.get(`nr.lastep.${workId}`, null);
     const lastEp = last && work.episodes.find(e => e.id === last);
     view.innerHTML = `
@@ -555,8 +554,7 @@ async function viewWork(workId) {
             ${reading ? `<div class="bar-mini"><i style="width:${pct}%"></i></div>` : ""}
           </div>${cks ? `<div class="cks">${cks}</div>` : ""}</div>`;
       }).join("") || '<div class="empty">회차가 없어요</div>'}</div>
-      ${work.episodes.some(e => read.has(e.id) || epProgress(e.id) != null) ? '<p class="muted" style="text-align:center;margin-top:16px"><button class="btn small" id="clearReadAll">이 작품 읽은 기록 모두 지우기</button><br><small>회차 하나만 지우려면 그 회차를 길게 누르세요</small></p>' : ""}
-      ${hidden ? `<p class="muted" style="text-align:center;margin-top:16px"><button class="btn small" id="togglePlanned">${prefs.hidePlanned ? `기획 중인 회차 ${hidden}개 보기` : "기획 중인 회차 숨기기"}</button></p>` : ""}`;
+      ${work.episodes.some(e => read.has(e.id) || epProgress(e.id) != null) ? '<p class="muted" style="text-align:center;margin-top:16px"><button class="btn small" id="clearReadAll">이 작품 읽은 기록 모두 지우기</button><br><small>회차 하나만 지우려면 그 회차를 길게 누르세요</small></p>' : ""}`;
     // 길게 누르면 그 회차 읽음 지우기
     const askClear = el => {
       const ep = work.episodes.find(x => x.id === el.dataset.id);
@@ -596,7 +594,6 @@ async function viewWork(workId) {
       setSt(workId, b.dataset.v); saveShelvesLocal();
       $("#wSt").querySelectorAll("[data-v]").forEach(x => x.classList.toggle("on", x === b));
     });
-    if ($("#togglePlanned")) $("#togglePlanned").onclick = () => { prefs.hidePlanned = !prefs.hidePlanned; savePrefs(); render(work); };
   };
 
   setRefresh(async () => {
@@ -743,7 +740,7 @@ function fillImages(root) {
 function renderReader(work, ep, restore, keepBlock) {
   if (reader.epId !== ep.id) return;
   $("#title").textContent = ep.title;
-  const eps = (work?.episodes || []).filter(e => !(prefs.hidePlanned && e.status === "기획") || e.id === ep.id);
+  const eps = work?.episodes || [];
   const idx = eps.findIndex(e => e.id === ep.id);
   const prev = idx > 0 ? eps[idx - 1] : null;
   const next = idx >= 0 && idx < eps.length - 1 ? eps[idx + 1] : null;
@@ -1894,7 +1891,7 @@ audio.addEventListener("ended", () => {
 function nextEpisodeOf(workId, epId) {
   const work = state.work[workId];
   if (!work) return null;
-  const eps = work.episodes.filter(e => !(prefs.hidePlanned && e.status === "기획"));
+  const eps = work.episodes;
   const i = eps.findIndex(e => e.id === epId);
   return i >= 0 ? eps[i + 1] || null : null;
 }
