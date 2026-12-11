@@ -383,3 +383,13 @@ input, select, textarea { font-size: max(16px, 1em); }
 [data-theme="duck"] #plMore::before, [data-theme="duck"] .card .more::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235a4630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%225%22%20cy%3D%2212%22%20r%3D%221.6%22%20fill%3D%22%235a4630%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%221.6%22%20fill%3D%22%235a4630%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2212%22%20r%3D%221.6%22%20fill%3D%22%235a4630%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E"); }
 [data-theme="duck"] #plPlay::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235a4630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%205.2v13.6a1%201%200%200%200%201.5.86l11-6.8a1%201%200%200%200%200-1.72l-11-6.8A1%201%200%200%200%208%205.2z%22%20fill%3D%22%235a4630%22%2F%3E%3C%2Fsvg%3E"); }
 [data-theme="duck"] #plPlay.playing::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235a4630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%226%22%20y%3D%225%22%20width%3D%224%22%20height%3D%2214%22%20rx%3D%221.2%22%20fill%3D%22%235a4630%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%225%22%20width%3D%224%22%20height%3D%2214%22%20rx%3D%221.2%22%20fill%3D%22%235a4630%22%2F%3E%3C%2Fsvg%3E"); }
+
+/* 오리 테마: 작품 아이콘을 파스텔 동그라미 타일 위에 */
+[data-theme="duck"] .card .emoji { flex: none; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; font-size: 26px; line-height: 1;
+  background: var(--accent-soft); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .6); }
+[data-theme="duck"] .card .emoji[data-tone="0"] { background: #fff0c2; }
+[data-theme="duck"] .card .emoji[data-tone="1"] { background: #ffe1d6; }
+[data-theme="duck"] .card .emoji[data-tone="2"] { background: #dfeaff; }
+[data-theme="duck"] .card .emoji[data-tone="3"] { background: #ebe2ff; }
+[data-theme="duck"] .card .emoji[data-tone="4"] { background: #dff3e4; }
+[data-theme="duck"] .card.continue .emoji { background: #fff; }

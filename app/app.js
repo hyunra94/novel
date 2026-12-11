@@ -301,7 +301,7 @@ async function viewWorks() {
       </div>` : "";
     const card = w => `
       <div class="card link" data-go="#/work/${w.id}">
-        <div class="emoji">${esc(w.icon || "📘")}</div>
+        <div class="emoji" data-tone="${toneOf(w.id)}">${esc(w.icon || "📘")}</div>
         <div class="grow"><div class="name">${esc(w.title)} <button class="st ${stOf(w.id)}" data-stb="${w.id}" aria-label="읽음 상태 바꾸기">${ST_NAMES[stOf(w.id)]}</button></div><div class="muted">${timeAgo(w.lastEdited)} 수정${shelvesOf(w.id).length ? ` · ${esc(shelvesOf(w.id).join(", "))}` : ""}</div></div>
         <button class="icon more" data-more="${w.id}" aria-label="읽음 상태·분류 정하기">⋯</button>
       </div>`;
@@ -2720,6 +2720,8 @@ function normShelves(x) {
   return out;
 }
 const shelvesOf = id => shelves.of[id] || [];
+// 작품마다 정해진 바탕색 번호 (오리 테마에서 아이콘 뒤 동그란 바탕)
+const toneOf = id => [...String(id)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 5;
 const stOf = id => shelves.st?.[id] || "none";
 function setSt(id, v) {
   if (v === "none") delete shelves.st[id]; else shelves.st[id] = v;
