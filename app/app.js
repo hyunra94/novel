@@ -304,7 +304,7 @@ async function viewWorks() {
         <div class="grow"><div class="muted">이어 읽기</div><div class="name">${esc(last.workTitle)}</div><div class="muted">${esc(last.epTitle)}</div></div>
       </div>` : "";
     const card = w => `
-      <div class="card link" data-go="#/work/${w.id}">
+      <div class="card link${isHidden(w.id) ? " hid" : ""}" data-go="#/work/${w.id}">
         <div class="emoji" data-st="${stOf(w.id)}">${esc(w.icon || "📘")}</div>
         <div class="grow"><div class="name">${esc(w.title)} <button class="st ${stOf(w.id)}" data-stb="${w.id}" aria-label="읽음 상태 바꾸기">${ST_NAMES[stOf(w.id)]}</button></div><div class="muted"><button class="fin ${finOf(w.id)}" data-fin="${w.id}" aria-label="완결 여부 바꾸기">${FIN_NAMES[finOf(w.id)]}</button> ${timeAgo(w.lastEdited)} 수정${shelvesOf(w.id).length ? ` · ${esc(shelvesOf(w.id).join(", "))}` : ""}</div></div>
         <button class="star s${starOf(w.id)}" data-star="${w.id}" aria-label="별표 바꾸기">${starOf(w.id) === 2 ? "★" : "☆"}</button>
@@ -312,23 +312,27 @@ async function viewWorks() {
       </div>`;
     let stFilter = LS.get("nr.stFilter", "all");
     if (stFilter !== "all" && !ST_NAMES[stFilter]) stFilter = "all";
-    const stCount = k => (works || []).filter(w => stOf(w.id) === k).length;
+    // 숨긴 작품은 평소엔 빼고, '숨김' 칩을 고르면 숨긴 것만
+    const hidCount = (works || []).filter(w => isHidden(w.id)).length;
+    const inHidden = LS.get("nr.viewFilter", "all") === "hidden" && hidCount > 0;
+    const pool = (works || []).filter(w => inHidden === isHidden(w.id));
+    const stCount = k => pool.filter(w => stOf(w.id) === k).length;
     // 첫 줄: 읽음 상태 탭 (칸이 붙은 탭)
-    const stChips = `<div class="seg st-tabs">${[["all", "전체", (works || []).length], ...Object.entries(ST_NAMES).map(([k, n]) => [k, n, stCount(k)])]
+    const stChips = `<div class="seg st-tabs">${[["all", "전체", pool.length], ...Object.entries(ST_NAMES).map(([k, n]) => [k, n, stCount(k)])]
       .map(([k, n, c]) => `<button class="${stFilter === k ? "on" : ""}" data-stf="${k}">${n} <small>${c}</small></button>`).join("")}</div>`;
     // 둘째 줄: 별표·완결·분류를 한 줄에서 하나만 골라 보기
     const NONE = "__none__";
     const VIEWS = [["all", "전체"], ["s2", "★"], ["s1", "☆"], ["done", "완결"], ["ongoing", "미완결"],
-      ...shelves.list.map(n => ["sh:" + n, n]), ...(shelves.list.length ? [["sh:" + NONE, "분류 없음"]] : [])];
+      ...shelves.list.map(n => ["sh:" + n, n]), ...(shelves.list.length ? [["sh:" + NONE, "분류 없음"]] : []), ...(hidCount ? [["hidden", "숨김"]] : [])];
     let vf = LS.get("nr.viewFilter", "all");
     if (!VIEWS.some(([k]) => k === vf)) vf = "all";
-    const vPass = (w, k) => k === "all" ? true : k === "s2" ? starOf(w.id) === 2 : k === "s1" ? starOf(w.id) === 1
+    const vPass = (w, k) => k === "all" || k === "hidden" ? true : k === "s2" ? starOf(w.id) === 2 : k === "s1" ? starOf(w.id) === 1
       : (k === "done" || k === "ongoing") ? finOf(w.id) === k
       : k.slice(3) === NONE ? !shelvesOf(w.id).length : shelvesOf(w.id).includes(k.slice(3));
-    const byStatus = (works || []).filter(w => stFilter === "all" || stOf(w.id) === stFilter);
+    const byStatus = pool.filter(w => stFilter === "all" || stOf(w.id) === stFilter);
     const all = byStatus.filter(w => vPass(w, vf));
     const chips = `<div class="chips view-chips">${VIEWS.map(([k, n], i) => (i === 5 ? '<span class="chip-sep"></span>' : "")
-      + `<button class="chip ${vf === k ? "on" : ""}" data-vf="${esc(k)}">${esc(n)}${k === "all" ? "" : ` <small>${byStatus.filter(w => vPass(w, k)).length}</small>`}</button>`).join("")}
+      + `<button class="chip ${vf === k ? "on" : ""}" data-vf="${esc(k)}">${esc(n)}${k === "all" ? "" : ` <small>${k === "hidden" ? hidCount : byStatus.filter(w => vPass(w, k)).length}</small>`}</button>`).join("")}
       <button class="chip add" id="shelfEdit">${shelves.list.length ? "✎ 분류" : "＋ 분류"}</button></div>`;
     let body;
     if (!works) body = '<div class="empty loading">불러오는 중…</div>';
@@ -2737,10 +2741,11 @@ let shelves = normShelves(LS.get("nr.shelves", null));
 
 // 예전에는 작품마다 분류 하나(문자열)였다 → 배열로
 function normShelves(x) {
-  const out = { list: [], of: {}, st: {}, fin: {}, star: {}, mig: 0, at: 0, ...(x || {}) };
+  const out = { list: [], of: {}, st: {}, fin: {}, star: {}, hide: {}, mig: 0, at: 0, ...(x || {}) };
   out.st = Object.fromEntries(Object.entries(out.st || {}).filter(([, v]) => ST_NAMES[v]));
   out.fin = Object.fromEntries(Object.entries(out.fin || {}).filter(([, v]) => v === "done" || v === "ongoing"));
   out.star = Object.fromEntries(Object.entries(out.star || {}).filter(([, v]) => v === 1 || v === 2));
+  out.hide = Object.fromEntries(Object.entries(out.hide || {}).filter(([, v]) => v === 1));
   out.of = Object.fromEntries(Object.entries(out.of || {}).map(([id, v]) => [id, [].concat(v).filter(n => out.list.includes(n))]).filter(([, v]) => v.length));
   return out;
 }
@@ -2756,6 +2761,7 @@ const FIN_NAMES = { ongoing: "미완결", done: "완결" }; // 따로 안 정하
 const STAR_NAMES = { 0: "없음", 1: "☆", 2: "★" };
 const finOf = id => shelves.fin?.[id] === "done" ? "done" : "ongoing";
 const starOf = id => shelves.star?.[id] || 0;
+const isHidden = id => !!shelves.hide?.[id];
 function setFin(id, v) { if (v === "done") shelves.fin[id] = "done"; else delete shelves.fin[id]; }
 function setStar(id, v) { v = +v; if (!v) delete shelves.star[id]; else shelves.star[id] = v; }
 // 예전에 분류로 만들어 둔 완결·미완결·극호·나름을 새 표시로 한 번만 옮김
@@ -2816,7 +2822,7 @@ function openShelfPicker(workId, onDone) {
       <p class="muted" style="margin:0">여러 개 고를 수 있어요.</p>
       <div class="shelf-pick" id="shPick"></div>
       <div class="row"><input id="shNew" placeholder="새 분류 이름 (예: 연재 중)" maxlength="20"><button class="btn" id="shAdd">추가</button></div>
-      <div class="row end"><button class="btn primary" id="shDone">완료</button></div>
+      <div class="row end"><button class="btn" id="shHide">${isHidden(workId) ? "다시 보이기" : "목록에서 숨기기"}</button><button class="btn primary" id="shDone">완료</button></div>
     </div>`);
   const draw = () => {
     $("#shPick", d).innerHTML = shelves.list.length
@@ -2844,6 +2850,12 @@ function openShelfPicker(workId, onDone) {
     draw();
   };
   $("#shNew", d).onkeydown = e => { if (e.key === "Enter") $("#shAdd", d).click(); };
+  $("#shHide", d).onclick = () => {
+    const hide = !isHidden(workId);
+    if (hide) shelves.hide[workId] = 1; else delete shelves.hide[workId];
+    $("#shDone", d).click();
+    toast(hide ? "목록에서 숨겼어요 · 맨 끝 '숨김'에서 볼 수 있어요" : "다시 보이게 했어요");
+  };
   $("#shDone", d).onclick = () => {
     const names = shelves.list.filter(n => sel.has(n));
     if (names.length) shelves.of[workId] = names; else delete shelves.of[workId];

@@ -562,3 +562,6 @@ input, select, textarea { font-size: max(16px, 1em); }
 [data-theme="duck"] .duck-hero.fold { padding: 0; height: 26px; }
 [data-theme="duck"] .duck-hero.fold .stats { display: none; }
 [data-theme="duck"] .duck-hero.fold img { top: -84px; }
+
+/* 숨긴 작품(숨김 칩에서 볼 때) */
+.card.hid { opacity: .6; }
