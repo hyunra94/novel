@@ -255,7 +255,10 @@ async function saveShelves(env, body) {
   }
   const st = {};
   for (const [id, v] of Object.entries(body?.st || {})) if (/^[\w-]{1,40}$/.test(id) && (v === "reading" || v === "done")) st[id] = v;
-  const data = { list, of, st, at: Number(body?.at) || Date.now() };
+  const fin = {}, star = {};
+  for (const [id, v] of Object.entries(body?.fin || {})) if (/^[\w-]{1,40}$/.test(id) && (v === "done" || v === "ongoing")) fin[id] = v;
+  for (const [id, v] of Object.entries(body?.star || {})) if (/^[\w-]{1,40}$/.test(id) && (v === 1 || v === 2)) star[id] = v;
+  const data = { list, of, st, fin, star, mig: Number(body?.mig) || 0, at: Number(body?.at) || Date.now() };
   await kv(env).put("shelves", JSON.stringify(data));
   return data;
 }

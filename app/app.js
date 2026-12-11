@@ -304,7 +304,8 @@ async function viewWorks() {
     const card = w => `
       <div class="card link" data-go="#/work/${w.id}">
         <div class="emoji" data-st="${stOf(w.id)}">${esc(w.icon || "📘")}</div>
-        <div class="grow"><div class="name">${esc(w.title)} <button class="st ${stOf(w.id)}" data-stb="${w.id}" aria-label="읽음 상태 바꾸기">${ST_NAMES[stOf(w.id)]}</button></div><div class="muted">${timeAgo(w.lastEdited)} 수정${shelvesOf(w.id).length ? ` · ${esc(shelvesOf(w.id).join(", "))}` : ""}</div></div>
+        <div class="grow"><div class="name">${esc(w.title)} <button class="st ${stOf(w.id)}" data-stb="${w.id}" aria-label="읽음 상태 바꾸기">${ST_NAMES[stOf(w.id)]}</button></div><div class="muted"><button class="fin ${finOf(w.id)}" data-fin="${w.id}" aria-label="완결 여부 바꾸기">${FIN_NAMES[finOf(w.id)]}</button> ${timeAgo(w.lastEdited)} 수정${shelvesOf(w.id).length ? ` · ${esc(shelvesOf(w.id).join(", "))}` : ""}</div></div>
+        <button class="star s${starOf(w.id)}" data-star="${w.id}" aria-label="별표 바꾸기">${starOf(w.id) === 2 ? "★" : "☆"}</button>
         <button class="icon more" data-more="${w.id}" aria-label="읽음 상태·분류 정하기">⋯</button>
       </div>`;
     let stFilter = LS.get("nr.stFilter", "all");
@@ -314,7 +315,12 @@ async function viewWorks() {
       <button class="chip ${stFilter === "all" ? "on" : ""}" data-stf="all">모두</button>
       ${Object.entries(ST_NAMES).map(([k, n]) => `<button class="chip ${stFilter === k ? "on" : ""}" data-stf="${k}">${n} ${stCount(k)}</button>`).join("")}
     </div>`;
-    const all = (works || []).filter(w => stFilter === "all" || stOf(w.id) === stFilter);
+    const MARKS = { all: "모두", s2: "★ 극호", s1: "☆ 나름", done: "완결", ongoing: "미완결" };
+    let mkFilter = LS.get("nr.markFilter", "all");
+    if (!MARKS[mkFilter]) mkFilter = "all";
+    const mkPass = (w, k) => k === "all" || (k === "s2" ? starOf(w.id) === 2 : k === "s1" ? starOf(w.id) === 1 : finOf(w.id) === k);
+    const mkChips = `<div class="chips st-chips mk-chips">${Object.entries(MARKS).map(([k, n]) => `<button class="chip ${mkFilter === k ? "on" : ""}" data-mkf="${k}">${n}${k === "all" ? "" : " " + (works || []).filter(w => mkPass(w, k)).length}</button>`).join("")}</div>`;
+    const all = (works || []).filter(w => (stFilter === "all" || stOf(w.id) === stFilter) && mkPass(w, mkFilter));
     const NONE = "__none__"; // 예전 값(NUL 문자)은 HTML 속성에서 바뀌어 버려 눌러도 골라지지 않았음
     let filter = LS.get("nr.shelfFilter", "전체");
     if (filter !== "전체" && filter !== NONE && !shelves.list.includes(filter)) filter = "전체";
@@ -338,10 +344,10 @@ async function viewWorks() {
     const hero = works ? `<div class="duck-hero"><img src="duck/read.png" alt="">
       <div class="stats"><div><i>${stCount("reading")}</i>읽는 중</div><div><i>${stCount("none")}</i>안 읽음</div><div><i>${stCount("done")}</i>다 읽음</div></div></div>` : "";
     const mockBar = cfg.apiBase === "mock" ? `<div class="card mock-bar"><div class="grow"><b>예시로 둘러보는 중</b><div class="muted">진짜 소설이 아니에요</div></div><button class="btn primary small" id="mockExit">예시 끝내기</button></div>` : "";
-    view.innerHTML = mockBar + hero + cont + (works ? `<h2 class="sec">작품</h2>${stChips}${chips}` : "") + body;
+    view.innerHTML = mockBar + hero + cont + (works ? `<h2 class="sec">작품</h2>${stChips}${mkChips}${chips}` : "") + body;
     $("#mockExit")?.addEventListener("click", exitMock);
     view.querySelectorAll("[data-go]").forEach(el => el.onclick = e => {
-      if (e.target.closest("[data-more], [data-stb]")) return;
+      if (e.target.closest("[data-more], [data-stb], [data-star], [data-fin]")) return;
       const p = el.dataset.go.slice(1);
       const m = p.match(/^\/ep\/([^/]+)\//);
       // 메인에서 바로 회차로 가도 뒤로 가기는 그 작품 회차 목록(상위)으로
@@ -350,6 +356,18 @@ async function viewWorks() {
     });
     view.querySelectorAll("[data-more]").forEach(el => el.onclick = () => openShelfPicker(el.dataset.more, () => render(lastWorks)));
     view.querySelectorAll("[data-f]").forEach(el => el.onclick = () => { LS.set("nr.shelfFilter", el.dataset.f); render(lastWorks); });
+    view.querySelectorAll("[data-mkf]").forEach(el => el.onclick = () => { LS.set("nr.markFilter", el.dataset.mkf); render(lastWorks); });
+    view.querySelectorAll("[data-star]").forEach(el => el.onclick = () => {
+      const id = el.dataset.star, next = (starOf(id) + 1) % 3;
+      setStar(id, next); saveShelvesLocal(); render(lastWorks);
+      toast(next ? `${STAR_NAMES[next]}(으)로 표시했어요`.replace("(으)로", next === 2 ? "로" : "으로") : "별표를 뺐어요");
+    });
+    view.querySelectorAll("[data-fin]").forEach(el => el.onclick = () => {
+      const id = el.dataset.fin, order = Object.keys(FIN_NAMES);
+      const next = order[(order.indexOf(finOf(id)) + 1) % order.length];
+      setFin(id, next); saveShelvesLocal(); render(lastWorks);
+      toast(next === "none" ? "완결 여부를 비웠어요" : `${FIN_NAMES[next]}로 바꿨어요`);
+    });
     view.querySelectorAll("[data-stb]").forEach(el => el.onclick = () => {
       const id = el.dataset.stb, order = Object.keys(ST_NAMES);
       const next = order[(order.indexOf(stOf(id)) + 1) % order.length];
@@ -478,6 +496,7 @@ async function viewWork(workId) {
     const last = LS.get(`nr.lastep.${workId}`, null);
     const lastEp = last && work.episodes.find(e => e.id === last);
     view.innerHTML = `
+      <div class="wk-marks"><div class="seg" id="wFin">${Object.entries(FIN_NAMES).map(([k, n]) => `<button data-v="${k}" class="${String(finOf(workId)) === k ? "on" : ""}">${n}</button>`).join("")}</div><div class="seg" id="wStar">${Object.entries(STAR_NAMES).map(([k, n]) => `<button data-v="${k}" class="${String(starOf(workId)) === k ? "on" : ""}">${n}</button>`).join("")}</div></div>
       <div class="seg st-seg" id="wSt">${Object.entries(ST_NAMES).map(([k, n]) => `<button data-v="${k}" class="${stOf(workId) === k ? "on" : ""}">${n}</button>`).join("")}</div>
       ${lastEp ? `<div class="card link continue" id="cont"><div class="emoji">📖</div><div class="grow"><div class="muted">이어 읽기${epProgress(lastEp.id) && !read.has(lastEp.id) ? ` · ${epProgress(lastEp.id)}%` : ""}</div><div class="name">${esc(lastEp.title)}</div></div></div>` : ""}
       ${routes.length > 2 ? `<div class="chips">${routes.map(r => `<button class="chip ${r === filter ? "on" : ""}" data-r="${esc(r)}">${esc(r)}</button>`).join("")}</div>` : ""}
@@ -504,6 +523,10 @@ async function viewWork(workId) {
     view.querySelectorAll("[data-ck]").forEach(b => b.onclick = e => { e.stopPropagation(); toggleCheck(workId, b.dataset.ep, b.dataset.ck, b); });
     view.querySelectorAll("[data-r]").forEach(el => el.onclick = () => { filter = el.dataset.r; LS.set(`nr.filter.${workId}`, filter); render(work); });
     if ($("#cont")) $("#cont").onclick = () => location.hash = `/ep/${workId}/${lastEp.id}`;
+    for (const [box, fn] of [["#wFin", setFin], ["#wStar", setStar]]) $(box).querySelectorAll("[data-v]").forEach(b => b.onclick = () => {
+      fn(workId, b.dataset.v); saveShelvesLocal();
+      $(box).querySelectorAll("[data-v]").forEach(x => x.classList.toggle("on", x === b));
+    });
     $("#wSt").querySelectorAll("[data-v]").forEach(b => b.onclick = () => {
       setSt(workId, b.dataset.v); saveShelvesLocal();
       $("#wSt").querySelectorAll("[data-v]").forEach(x => x.classList.toggle("on", x === b));
@@ -2717,8 +2740,10 @@ let shelves = normShelves(LS.get("nr.shelves", null));
 
 // 예전에는 작품마다 분류 하나(문자열)였다 → 배열로
 function normShelves(x) {
-  const out = { list: [], of: {}, st: {}, at: 0, ...(x || {}) };
+  const out = { list: [], of: {}, st: {}, fin: {}, star: {}, mig: 0, at: 0, ...(x || {}) };
   out.st = Object.fromEntries(Object.entries(out.st || {}).filter(([, v]) => ST_NAMES[v]));
+  out.fin = Object.fromEntries(Object.entries(out.fin || {}).filter(([, v]) => v === "done" || v === "ongoing"));
+  out.star = Object.fromEntries(Object.entries(out.star || {}).filter(([, v]) => v === 1 || v === 2));
   out.of = Object.fromEntries(Object.entries(out.of || {}).map(([id, v]) => [id, [].concat(v).filter(n => out.list.includes(n))]).filter(([, v]) => v.length));
   return out;
 }
@@ -2729,6 +2754,31 @@ const stOf = id => shelves.st?.[id] || "none";
 function setSt(id, v) {
   if (v === "none") delete shelves.st[id]; else shelves.st[id] = v;
 }
+// 완결 여부, 별표(1 = ☆ 나름, 2 = ★ 극호) — 분류와 따로
+const FIN_NAMES = { none: "미정", ongoing: "미완결", done: "완결" };
+const STAR_NAMES = { 0: "없음", 1: "☆ 나름", 2: "★ 극호" };
+const finOf = id => shelves.fin?.[id] || "none";
+const starOf = id => shelves.star?.[id] || 0;
+function setFin(id, v) { if (v === "none") delete shelves.fin[id]; else shelves.fin[id] = v; }
+function setStar(id, v) { v = +v; if (!v) delete shelves.star[id]; else shelves.star[id] = v; }
+// 예전에 분류로 만들어 둔 완결·미완결·극호·나름을 새 표시로 한 번만 옮김
+function migrateShelves() {
+  if (shelves.mig >= 1) return false;
+  const MOVE = { "완결": ["fin", "done"], "미완결": ["fin", "ongoing"], "나름": ["star", 1], "극호": ["star", 2] };
+  for (const [id, names] of Object.entries(shelves.of)) {
+    for (const n of names) {
+      const m = MOVE[n]; if (!m) continue;
+      if (m[0] === "fin" && !shelves.fin[id]) shelves.fin[id] = m[1];
+      if (m[0] === "star" && (shelves.star[id] || 0) < m[1]) shelves.star[id] = m[1];
+    }
+    const keep = names.filter(n => !MOVE[n]);
+    if (keep.length) shelves.of[id] = keep; else delete shelves.of[id];
+  }
+  shelves.list = shelves.list.filter(n => !MOVE[n]);
+  shelves.mig = 1;
+  saveShelvesLocal();
+  return true;
+}
 let lastWorks = null;
 
 async function pullShelves() {
@@ -2736,10 +2786,11 @@ async function pullShelves() {
     const r = await api("/api/shelves");
     if ((r.shelves?.at || 0) <= (shelves.at || 0) && shelves.at) {
       if ((r.shelves?.at || 0) < shelves.at) pushShelves();
-      return false;
+      return migrateShelves(); // 서버와 맞춘 뒤에만 옮김 (오래된 저장본으로 덮어쓰지 않게)
     }
     shelves = normShelves(r.shelves);
     LS.set("nr.shelves", shelves);
+    migrateShelves();
     return true;
   } catch { return false; }
 }
@@ -2758,11 +2809,12 @@ async function pushShelves() {
 function openShelfPicker(workId, onDone) {
   const w = (lastWorks || []).find(x => x.id === workId);
   const sel = new Set(shelvesOf(workId));
-  let st = stOf(workId);
+  let st = stOf(workId), fin = finOf(workId), star = starOf(workId);
   const d = openDialog(`
     <div class="stack">
       <h3>${esc(w?.title || "작품")}</h3>
       <div class="seg" id="stPick">${Object.entries(ST_NAMES).map(([k, n]) => `<button data-st="${k}" class="${st === k ? "on" : ""}">${n}</button>`).join("")}</div>
+      <div class="wk-marks"><div class="seg" id="fnPick">${Object.entries(FIN_NAMES).map(([k, n]) => `<button data-fn="${k}" class="${String(fin) === k ? "on" : ""}">${n}</button>`).join("")}</div><div class="seg" id="srPick">${Object.entries(STAR_NAMES).map(([k, n]) => `<button data-sr="${k}" class="${String(star) === k ? "on" : ""}">${n}</button>`).join("")}</div></div>
       <h4 style="margin:6px 0 0">분류</h4>
       <p class="muted" style="margin:0">여러 개 고를 수 있어요.</p>
       <div class="shelf-pick" id="shPick"></div>
@@ -2780,6 +2832,8 @@ function openShelfPicker(workId, onDone) {
     });
   };
   draw();
+  d.querySelectorAll("[data-fn]").forEach(b => b.onclick = () => { fin = b.dataset.fn; d.querySelectorAll("[data-fn]").forEach(x => x.classList.toggle("on", x === b)); });
+  d.querySelectorAll("[data-sr]").forEach(b => b.onclick = () => { star = b.dataset.sr; d.querySelectorAll("[data-sr]").forEach(x => x.classList.toggle("on", x === b)); });
   d.querySelectorAll("[data-st]").forEach(b => b.onclick = () => {
     st = b.dataset.st;
     d.querySelectorAll("[data-st]").forEach(x => x.classList.toggle("on", x === b));
@@ -2796,7 +2850,7 @@ function openShelfPicker(workId, onDone) {
   $("#shDone", d).onclick = () => {
     const names = shelves.list.filter(n => sel.has(n));
     if (names.length) shelves.of[workId] = names; else delete shelves.of[workId];
-    setSt(workId, st);
+    setSt(workId, st); setFin(workId, fin); setStar(workId, star);
     saveShelvesLocal();
     d.close();
     onDone();

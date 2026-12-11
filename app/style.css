@@ -463,3 +463,42 @@ input, select, textarea { font-size: max(16px, 1em); }
 [data-theme="duck"] .card .emoji { flex: none; width: 54px; height: 46px; font-size: 0; color: transparent; background: url(duck/sleep.png) center / contain no-repeat; }
 [data-theme="duck"] .card .emoji[data-st="reading"], [data-theme="duck"] .card.continue .emoji { background-image: url(duck/read.png); }
 [data-theme="duck"] .card .emoji[data-st="done"] { background-image: url(duck/done.png); }
+
+/* 완결 여부 딱지·별표 */
+.card .muted .fin { font: inherit; font-size: 11px; font-weight: 600; border: 1px solid var(--line); background: none; color: var(--sub); border-radius: 6px; padding: 0 5px; margin-right: 2px; cursor: pointer; }
+.card .muted .fin.none { border-style: dashed; opacity: .7; }
+.card .muted .fin.done { color: #2f6b43; border-color: #9fcdae; }
+.card .muted .fin.ongoing { color: var(--accent-ink); border-color: var(--accent); }
+.card .star { flex: none; border: 0; background: none; font-size: 22px; line-height: 1; padding: 6px 2px; color: var(--line); cursor: pointer; }
+.card .star.s1 { color: #e0a72e; }
+.card .star.s2 { color: #f0b323; text-shadow: 0 1px 0 rgba(0,0,0,.08); }
+.wk-marks { display: flex; gap: 8px; margin-bottom: 10px; }
+.wk-marks .seg { flex: 1; }
+.wk-marks .seg button { padding: 7px 2px; }
+[data-theme="duck"] .card .muted .fin { font-family: var(--hand); font-size: 14px; font-weight: 700; border: 1.5px solid var(--ink); border-radius: var(--wob2); color: var(--ink); padding: 0 6px; }
+[data-theme="duck"] .card .muted .fin.none { border-style: dashed; color: var(--sub); }
+[data-theme="duck"] .card .muted .fin.done { background: #d9f0dc; }
+[data-theme="duck"] .card .muted .fin.ongoing { background: var(--lilac); }
+[data-theme="duck"] .card .star { font-size: 26px; color: #e8dcc8; -webkit-text-stroke: 1px var(--ink); }
+[data-theme="duck"] .card .star.s1 { color: transparent; }
+[data-theme="duck"] .card .star.s2 { color: #ffd23f; }
+[data-theme="duck"] .mk-chips .chip[data-mkf="s2"].on, [data-theme="duck"] .mk-chips .chip[data-mkf="s1"].on { background: var(--accent); }
+[data-theme="duck"] .mk-chips .chip[data-mkf="done"].on { background: #d9f0dc; }
+[data-theme="duck"] .mk-chips .chip[data-mkf="ongoing"].on { background: var(--lilac); }
+
+/* 오리 테마: 잠금(비밀번호) 화면 — 파스텔 손그림 숫자 버튼 */
+[data-theme="duck"] .pin img { content: url(duck/wait.png); width: 128px; height: auto; border-radius: 0; margin-bottom: 4px; }
+[data-theme="duck"] .pin h2 { font-family: var(--hand); font-size: 26px; color: var(--ink); }
+[data-theme="duck"] .pin-sub { font-family: var(--hand); font-size: 17px; }
+[data-theme="duck"] .pin-dots i { border: 2px solid var(--ink); border-radius: 50% 45% 55% 48%; }
+[data-theme="duck"] .pin-dots i.on { background: #ffd23f; border-color: var(--ink); }
+[data-theme="duck"] .pin-pad button { box-shadow: var(--sk); border: 2px solid var(--ink); font: 700 30px var(--hand); color: var(--ink);
+  border-radius: 48% 52% 50% 46% / 52% 46% 54% 48%; background: #fff6d8; }
+[data-theme="duck"] .pin-pad button:nth-child(3n+2) { background: #ffe4da; }
+[data-theme="duck"] .pin-pad button:nth-child(3n) { background: #e2ecff; }
+[data-theme="duck"] .pin-pad button[data-n="0"] { background: #ece3ff; }
+[data-theme="duck"] .pin-pad button:active { background: var(--accent); transform: translate(1px, 1px); box-shadow: none; }
+[data-theme="duck"] .pin-pad button.pin-del, [data-theme="duck"] .pin-pad button.pin-ok { background: none; border: 0; box-shadow: none; font-size: 20px; color: var(--ink); }
+[data-theme="duck"] .pin-pad .pin-del { font-size: 28px; }
+[data-theme="duck"] .pin-bio { font-family: var(--hand); font-size: 18px; border: 2px solid var(--ink); border-radius: var(--wob); box-shadow: var(--sk); background: #d9f0dc; color: var(--ink); }
+[data-theme="duck"] .pin-link, [data-theme="duck"] .pin-cancel { font-family: var(--hand); font-size: 17px; color: var(--sub); }
