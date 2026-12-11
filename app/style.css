@@ -458,3 +458,8 @@ input, select, textarea { font-size: max(16px, 1em); }
 [data-theme="duck"] .ep .no { font-size: 20px; color: var(--ink); }
 [data-theme="duck"] #stPick button { border-left: 2px solid var(--ink); }
 [data-theme="duck"] #stPick button:first-child { border-left: 0; }
+
+/* 오리 테마: 작품 앞 노션 이모지 대신 오리 — 안 읽음은 자는 오리, 읽는 중은 책 읽는 오리, 다 읽음은 책 안은 오리 */
+[data-theme="duck"] .card .emoji { flex: none; width: 54px; height: 46px; font-size: 0; color: transparent; background: url(duck/sleep.png) center / contain no-repeat; }
+[data-theme="duck"] .card .emoji[data-st="reading"], [data-theme="duck"] .card.continue .emoji { background-image: url(duck/read.png); }
+[data-theme="duck"] .card .emoji[data-st="done"] { background-image: url(duck/done.png); }

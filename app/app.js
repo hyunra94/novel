@@ -303,7 +303,7 @@ async function viewWorks() {
       </div>` : "";
     const card = w => `
       <div class="card link" data-go="#/work/${w.id}">
-        <div class="emoji" data-tone="${toneOf(w.id)}">${esc(w.icon || "📘")}</div>
+        <div class="emoji" data-st="${stOf(w.id)}">${esc(w.icon || "📘")}</div>
         <div class="grow"><div class="name">${esc(w.title)} <button class="st ${stOf(w.id)}" data-stb="${w.id}" aria-label="읽음 상태 바꾸기">${ST_NAMES[stOf(w.id)]}</button></div><div class="muted">${timeAgo(w.lastEdited)} 수정${shelvesOf(w.id).length ? ` · ${esc(shelvesOf(w.id).join(", "))}` : ""}</div></div>
         <button class="icon more" data-more="${w.id}" aria-label="읽음 상태·분류 정하기">⋯</button>
       </div>`;
