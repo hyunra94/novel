@@ -63,7 +63,7 @@ export async function mockApi(path, opts = {}) {
   await new Promise(r => setTimeout(r, 120));
   const method = opts.method || "GET";
   let m;
-  if (path.startsWith("/api/image/")) return fetch("icon-512.png");
+  if (path.startsWith("/api/image/")) return fetch("icon-512-duck.png");
   if (path === "/api/ping") return { ok: true, engines: { google: false, azure: false, elevenlabs: false } };
   if (path === "/api/works") return { ok: true, works: [
     { id: "w1", title: "예시 작품", icon: "🌧️", lastEdited: "2026-11-09T12:00:00.000Z" },
