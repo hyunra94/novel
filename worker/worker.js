@@ -708,7 +708,8 @@ async function mergeProgress(env, body) {
     const l = body.last;
     last = { workId: String(l.workId || ""), epId: String(l.epId), workTitle: String(l.workTitle || "").slice(0, 100), epTitle: String(l.epTitle || "").slice(0, 200), at: Number(l.at) };
   }
-  const next = { read: [...read].slice(-5000), pos, last, unread, readAt };
+  const workAt = maxMerge(cur.workAt, body.workAt); // 작품별 마지막으로 읽은(들은) 때
+  const next = { read: [...read].slice(-5000), pos, last, unread, readAt, workAt };
   if (JSON.stringify(next) !== JSON.stringify(cur)) await statePut(env, "progress", next);
   return next;
 }

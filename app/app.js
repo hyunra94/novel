@@ -313,7 +313,7 @@ async function viewWorks() {
     const card = w => `
       <div class="card link${isHidden(w.id) ? " hid" : ""}" data-go="#/work/${w.id}" data-q="${esc(w.title.toLowerCase())}">
         <div class="emoji" data-st="${stOf(w.id)}">${esc(w.icon || "📘")}</div>
-        <div class="grow"><div class="name">${esc(w.title)} <button class="st ${stOf(w.id)}" data-stb="${w.id}" aria-label="읽음 상태 바꾸기">${ST_NAMES[stOf(w.id)]}</button></div><div class="muted"><button class="fin ${finOf(w.id)}" data-fin="${w.id}" aria-label="완결 여부 바꾸기">${FIN_NAMES[finOf(w.id)]}</button> ${timeAgo(w.lastEdited)} 수정${shelvesOf(w.id).length ? ` · ${esc(shelvesOf(w.id).join(", "))}` : ""}</div></div>
+        <div class="grow"><div class="name">${esc(w.title)} <button class="st ${stOf(w.id)}" data-stb="${w.id}" aria-label="읽음 상태 바꾸기">${ST_NAMES[stOf(w.id)]}</button></div><div class="muted"><button class="fin ${finOf(w.id)}" data-fin="${w.id}" aria-label="완결 여부 바꾸기">${FIN_NAMES[finOf(w.id)]}</button> ${prefs.workSort === "read" && LS.get("nr.workAt", {})[w.id] ? `${timeAgo(new Date(LS.get("nr.workAt", {})[w.id]).toISOString())} 읽음` : `${timeAgo(w.lastEdited)} 수정`}${shelvesOf(w.id).length ? ` · ${esc(shelvesOf(w.id).join(", "))}` : ""}</div></div>
         <button class="star s${starOf(w.id)}" data-star="${w.id}" aria-label="별표 바꾸기">${starOf(w.id) === 2 ? "★" : "☆"}</button>
         <button class="icon more" data-more="${w.id}" aria-label="읽음 상태·분류 정하기">⋯</button>
       </div>`;
@@ -338,7 +338,12 @@ async function viewWorks() {
       : k.slice(3) === NONE ? !shelvesOf(w.id).length : shelvesOf(w.id).includes(k.slice(3));
     const byStatus = pool.filter(w => stFilter === "all" || stOf(w.id) === stFilter);
     // 다 읽은 작품은 아래로 (그 안에서는 원래 순서 그대로)
-    const all = byStatus.filter(w => vPass(w, vf)).sort((a, b) => (stOf(a.id) === "done") - (stOf(b.id) === "done"));
+    const workAt = LS.get("nr.workAt", {});
+    const byRead = prefs.workSort === "read";
+    if (byRead && works) seedWorkAt(works).then(ch => { if (ch && location.hash.replace(/^#/, "") in { "": 1, "/": 1 }) render(lastWorks); });
+    let all = byStatus.filter(w => vPass(w, vf));
+    if (byRead) all = all.sort((a, b) => (workAt[b.id] || 0) - (workAt[a.id] || 0)); // 안 읽은 작품은 수정순 그대로 뒤에
+    all = all.sort((a, b) => (stOf(a.id) === "done") - (stOf(b.id) === "done"));
     const chips = `<div class="chips view-chips">${VIEWS.map(([k, n], i) => (i === 5 ? '<span class="chip-sep"></span>' : "")
       + `<button class="chip ${vf === k ? "on" : ""}" data-vf="${esc(k)}">${esc(n)}${k === "all" ? "" : ` <small>${k === "hidden" ? hidCount : byStatus.filter(w => vPass(w, k)).length}</small>`}</button>`).join("")}
       <button class="chip add" id="shelfEdit">${shelves.list.length ? "✎ 분류" : "＋ 분류"}</button></div>`;
@@ -450,10 +455,42 @@ function markRead(epId) {
   if (read.has(epId)) return;
   read.add(epId);
   LS.set("nr.read", [...read]);
+  autoDone(epId);
   // 예전에 읽음을 지웠던 회차를 다시 다 읽었으면 그때를 남겨서 지운 기록을 이기게
   const unread = LS.get("nr.unread", {});
   if (unread[epId]) { const ra = LS.get("nr.readAt", {}); ra[epId] = Date.now(); LS.set("nr.readAt", ra); }
   queueSync();
+}
+
+// 완결 작품의 회차(번호 없는 프롤로그·에필로그 포함)를 모두 읽었으면 '다 읽음'으로
+function autoDone(epId) {
+  const [workId, work] = Object.entries(state.work || {}).find(([, w]) => w?.episodes?.some(e => e.id === epId)) || [];
+  if (!work || stOf(workId) === "done" || finOf(workId) !== "done") return; // 완결 작품만
+  const read = new Set(LS.get("nr.read", []));
+  if (!work.episodes.every(e => read.has(e.id))) return;
+  setSt(workId, "done"); saveShelvesLocal();
+  toast(`"${work.title}" 회차를 모두 읽어서 '다 읽음'으로 바꿨어요`);
+}
+
+// 작품별 마지막으로 읽은(들은) 때 — '읽은 순' 정렬용, 기기끼리 동기화
+function touchWork(workId) {
+  if (!workId) return;
+  const m = LS.get("nr.workAt", {}); m[workId] = Date.now(); LS.set("nr.workAt", m);
+}
+
+// 처음 한 번: 이 기기에 남은 회차 읽은 위치(시간)로 작품별 마지막 읽은 때를 채움
+async function seedWorkAt(works) {
+  if (LS.get("nr.workAtSeeded", false)) return false;
+  LS.set("nr.workAtSeeded", true);
+  const m = LS.get("nr.workAt", {});
+  let changed = false;
+  for (const w of works) {
+    const cached = await dataGet(`work:${w.id}`).catch(() => null);
+    const t = Math.max(0, ...(cached?.episodes || []).map(e => LS.get(`nr.pos.${e.id}`, {}).at || 0));
+    if (t > (m[w.id] || 0)) { m[w.id] = t; changed = true; }
+  }
+  if (changed) { LS.set("nr.workAt", m); queueSync(); }
+  return changed;
 }
 
 // 읽음 지우기: ✓·퍼센트를 없애고, 다른 기기에도 지운 것으로 맞춰지게 지운 때를 남김
@@ -476,7 +513,7 @@ function localProgress() {
     const v = LS.get(k, null);
     if (v?.at) pos[k.slice(7)] = { block: v.block || 0, pct: v.pct || 0, at: v.at, ...(v.clr ? { clr: 1 } : {}) };
   }
-  return { read: LS.get("nr.read", []), pos, last: LS.get("nr.last", null), unread: LS.get("nr.unread", {}), readAt: LS.get("nr.readAt", {}) };
+  return { read: LS.get("nr.read", []), pos, last: LS.get("nr.last", null), unread: LS.get("nr.unread", {}), readAt: LS.get("nr.readAt", {}), workAt: LS.get("nr.workAt", {}) };
 }
 
 function applyProgress(p) {
@@ -485,6 +522,9 @@ function applyProgress(p) {
   for (const [id, t] of Object.entries(p.unread || {})) if (t > (unread[id] || 0)) unread[id] = t;
   for (const [id, t] of Object.entries(p.readAt || {})) if (t > (ra[id] || 0)) ra[id] = t;
   LS.set("nr.unread", unread); LS.set("nr.readAt", ra);
+  const wa = { ...LS.get("nr.workAt", {}) };
+  for (const [id, t] of Object.entries(p.workAt || {})) if (t > (wa[id] || 0)) wa[id] = t;
+  LS.set("nr.workAt", wa);
   LS.set("nr.read", [...new Set([...LS.get("nr.read", []), ...(p.read || [])])].filter(id => !((unread[id] || 0) > (ra[id] || 0))));
   for (const [id, v] of Object.entries(p.pos || {})) {
     const cur = LS.get(`nr.pos.${id}`, {});
@@ -554,7 +594,7 @@ async function viewWork(workId) {
             ${reading ? `<div class="bar-mini"><i style="width:${pct}%"></i></div>` : ""}
           </div>${cks ? `<div class="cks">${cks}</div>` : ""}</div>`;
       }).join("") || '<div class="empty">회차가 없어요</div>'}</div>
-      ${work.episodes.some(e => read.has(e.id) || epProgress(e.id) != null) ? '<p class="muted" style="text-align:center;margin-top:16px"><button class="btn small" id="clearReadAll">이 작품 읽은 기록 모두 지우기</button><br><small>회차 하나만 지우려면 그 회차를 길게 누르세요</small></p>' : ""}`;
+`;
     // 길게 누르면 그 회차 읽음 지우기
     const askClear = el => {
       const ep = work.episodes.find(x => x.id === el.dataset.id);
@@ -577,12 +617,6 @@ async function viewWork(workId) {
         location.hash = `/ep/${workId}/${el.dataset.id}`;
       };
     });
-    if ($("#clearReadAll")) $("#clearReadAll").onclick = () => {
-      if (!confirm(`"${work.title}"의 모든 회차 읽은 기록(✓·퍼센트·여기까지 읽음)을 지울까요?`)) return;
-      clearRead(work.episodes.map(e => e.id));
-      localStorage.removeItem(`nr.lastep.${workId}`);
-      render(work); toast("이 작품 읽은 기록을 모두 지웠어요");
-    };
     view.querySelectorAll("[data-ck]").forEach(b => b.onclick = e => { e.stopPropagation(); toggleCheck(workId, b.dataset.ep, b.dataset.ck, b); });
     view.querySelectorAll("[data-r]").forEach(el => el.onclick = () => { filter = el.dataset.r; LS.set(`nr.filter.${workId}`, filter); render(work); });
     if ($("#cont")) $("#cont").onclick = () => location.hash = `/ep/${workId}/${lastEp.id}`;
@@ -684,6 +718,7 @@ async function viewReader(workId, epId, jumpBlock = null) {
 
   const ctx = LS.get("nr.last", {});
   LS.set("nr.last", { ...ctx, workId, epId, workTitle: work?.title || "", epTitle: ep.title, at: Date.now() });
+  touchWork(workId);
   LS.set(`nr.lastep.${workId}`, epId);
   queueSync();
   // 회차 번호가 있는 회차를 열 때만 '읽는 중'으로 (번호 빈 프롤로그·외전 등은 그대로)
@@ -1324,6 +1359,7 @@ async function startListening(workId, epId, fromBlock = null, { autoplay = true,
   const ep = await loadEpisode(epId);
   const decided = forceMode ? { mode: forceMode, vs: forceMode === "cloud" ? await getVoiceSettings(workId) : null } : await decideMode(workId);
   const bv = browserVoiceSettings(workId);
+  touchWork(workId); queueSync();
   Object.assign(player, { mode: decided.mode, workId, epId, work, ep, index: 0, curBlock: -1, meta: null, sleepEp: player.sleepEp });
   player.segs = buildSegments(ep, decided.mode, decided.vs, bv, work);
   if (!player.segs.length) return toast("읽을 글이 없어요.");
@@ -2278,7 +2314,8 @@ function viewSettings() {
       <div class="row" style="margin-top:10px"><button class="btn small" id="stRe">${cfg.apiBase === "mock" ? "예시 끝내기" : "연결 바꾸기"}</button></div>
     </div>
     <h2 class="sec">화면</h2>
-    <div class="card"><div class="field"><label>테마</label><div class="seg" id="stTheme">${Object.entries(THEMES).map(([k, v]) => `<button data-v="${k}" class="${prefs.theme === k ? "on" : ""}">${v}</button>`).join("")}</div></div></div>
+    <div class="card"><div class="field"><label>테마</label><div class="seg" id="stTheme">${Object.entries(THEMES).map(([k, v]) => `<button data-v="${k}" class="${prefs.theme === k ? "on" : ""}">${v}</button>`).join("")}</div></div>
+      <div class="field"><label>작품 순서</label><div class="seg" id="stSort">${[["edited", "노션 수정 순"], ["read", "최근 읽은 순"]].map(([k, v]) => `<button data-v="${k}" class="${(prefs.workSort || "edited") === k ? "on" : ""}">${v}</button>`).join("")}</div></div></div>
     <h2 class="sec">앱 잠금</h2>
     <div class="card">
       <p class="muted" style="margin-top:0">${lockOn() ? "켜짐 · 앱을 열 때와 1분 넘게 다른 화면에 있다 돌아올 때 비밀번호를 물어요." : "꺼짐 · 이 기기에서 앱을 열 때마다 물어볼 비밀번호를 정할 수 있어요."}</p>
@@ -2300,6 +2337,10 @@ function viewSettings() {
     <h2 class="sec">사용량</h2>
     <div class="card" id="stUsage"><p class="muted">불러오는 중…</p></div>`;
   $("#stRe").onclick = () => cfg.apiBase === "mock" ? exitMock() : go("/setup");
+  $("#stSort").querySelectorAll("[data-v]").forEach(b => b.onclick = () => {
+    prefs.workSort = b.dataset.v; savePrefs();
+    $("#stSort").querySelectorAll("[data-v]").forEach(x => x.classList.toggle("on", x === b));
+  });
   $("#stTheme").querySelectorAll("[data-v]").forEach(b => b.onclick = () => {
     prefs.theme = b.dataset.v; savePrefs(); applyLook();
     $("#stTheme").querySelectorAll("[data-v]").forEach(x => x.classList.toggle("on", x === b));
@@ -2891,7 +2932,7 @@ function openShelfPicker(workId, onDone) {
       <p class="muted" style="margin:0">여러 개 고를 수 있어요.</p>
       <div class="shelf-pick" id="shPick"></div>
       <div class="row"><input id="shNew" placeholder="새 분류 이름 (예: 연재 중)" maxlength="20"><button class="btn" id="shAdd">추가</button></div>
-      <div class="row end"><button class="btn" id="shHide">${isHidden(workId) ? "다시 보이기" : "목록에서 숨기기"}</button><button class="btn primary" id="shDone">완료</button></div>
+      <div class="row end"><button class="linkbtn" id="shClr" hidden>읽은 기록 지우기</button><span class="grow"></span><button class="btn" id="shHide">${isHidden(workId) ? "다시 보이기" : "목록에서 숨기기"}</button><button class="btn primary" id="shDone">완료</button></div>
     </div>`);
   const draw = () => {
     $("#shPick", d).innerHTML = shelves.list.length
@@ -2919,6 +2960,19 @@ function openShelfPicker(workId, onDone) {
     draw();
   };
   $("#shNew", d).onkeydown = e => { if (e.key === "Enter") $("#shAdd", d).click(); };
+  // 읽은 기록 지우기: 자주 안 쓰니 작품 메뉴 안에만 작게 둠 (회차 하나는 회차 목록에서 길게 누르기)
+  dataGet(`work:${workId}`).catch(() => null).then(cached => {
+    const ids = (cached?.episodes || []).map(e => e.id), read = new Set(LS.get("nr.read", []));
+    if (!ids.some(id => read.has(id) || epProgress(id) != null)) return;
+    const b = $("#shClr", d); b.hidden = false;
+    b.onclick = () => {
+      if (!confirm(`"${w?.title || "이 작품"}"의 모든 회차 읽은 기록(✓·퍼센트·여기까지 읽음)을 지울까요?\n회차 하나만 지우려면 회차 목록에서 그 회차를 길게 누르세요.`)) return;
+      clearRead(ids);
+      localStorage.removeItem(`nr.lastep.${workId}`);
+      b.hidden = true;
+      toast("이 작품 읽은 기록을 모두 지웠어요");
+    };
+  });
   $("#shHide", d).onclick = () => {
     const hide = !isHidden(workId);
     if (hide) shelves.hide[workId] = 1; else delete shelves.hide[workId];

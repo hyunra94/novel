@@ -587,3 +587,8 @@ input, select, textarea { font-size: max(16px, 1em); }
 .card .star.s0 { opacity: .35; font-size: 18px; }
 [data-theme="duck"] .card .star.s0 { -webkit-text-stroke: 0; color: #c9bba3; opacity: .45; font-size: 20px; }
 [data-theme="duck"] .card .star.s1 { color: var(--ink); -webkit-text-stroke: 0; }
+
+/* 작품 메뉴 안 작은 글자 버튼 (읽은 기록 지우기) */
+.linkbtn{background:none;border:0;padding:4px 2px;font:inherit;font-size:12px;color:var(--muted,#999);text-decoration:underline;cursor:pointer}
+.linkbtn[hidden]{display:none}
+.row.end .grow{flex:1}
