@@ -356,6 +356,9 @@ async function getWork(env, workId, fresh = false) {
   let ds = null;
   if (dsId) {
     try { ds = await notion(env, `/data_sources/${dsId}`); } catch { dsId = null; }
+    // 기억해 둔 DB 이름에서 '회차'가 빠졌으면(예: "(폐기) 목록"으로 바꿈) 작품 페이지에서 다시 찾음
+    const dsTitle = (ds?.title || []).map(t => t.plain_text || "").join("");
+    if (dsId && dsTitle && !dsTitle.includes(env.EPISODE_DB_TITLE || "회차")) dsId = null;
   }
   if (!dsId) {
     dsId = await findEpisodeDataSource(env, workId);
