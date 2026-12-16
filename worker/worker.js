@@ -38,7 +38,7 @@ export default {
       if (path === "/api/ping") return json({ ok: true, engines: enginesAvailable(env) }, 200, cors);
       if (path === "/api/works" && method === "GET") return json({ ok: true, works: await listWorks(env) }, 200, cors);
       if ((m = path.match(/^\/api\/works\/([\w-]+)$/)) && method === "GET") {
-        return json({ ok: true, ...(await getWork(env, m[1])) }, 200, cors);
+        return json({ ok: true, ...(await getWork(env, m[1], url.searchParams.has("fresh"))) }, 200, cors);
       }
       if ((m = path.match(/^\/api\/episodes\/([\w-]+)$/)) && method === "GET") {
         return json({ ok: true, episode: await getEpisode(env, m[1]) }, 200, cors);
@@ -322,7 +322,7 @@ async function listWorks(env) {
 
 function epNumber(value, title) {
   if (typeof value === "number") return value;
-  const m = title.match(/(d+(?:.d+)?)s*화/);
+  const m = title.match(/(\d+(?:\.\d+)?)\s*화/);
   if (m) return Number(m[1]);
   if (/프롤로그/.test(title)) return 0;
   return null;
@@ -348,10 +348,11 @@ async function findEpisodeDataSource(env, workId) {
   return db.data_sources?.[0]?.id || null;
 }
 
-async function getWork(env, workId) {
+async function getWork(env, workId, fresh = false) {
   const store = kv(env);
   const cacheKey = `epds:${workId}`;
-  let dsId = await store.get(cacheKey);
+  // fresh: 작품 화면 새로고침 — 기억해 둔 회차 DB 말고 작품 페이지에서 다시 찾음 (DB를 바꿨을 때)
+  let dsId = fresh ? null : await store.get(cacheKey);
   let ds = null;
   if (dsId) {
     try { ds = await notion(env, `/data_sources/${dsId}`); } catch { dsId = null; }
@@ -384,10 +385,10 @@ async function getWork(env, workId) {
       lastEdited: p.last_edited_time,
     }))
     .sort((a, b) => {
-      // 회차 번호가 빈 회차(프롤로그 등)는 맨 위
-      const an = typeof a.no === "number" ? a.no : -Infinity;
-      const bn = typeof b.no === "number" ? b.no : -Infinity;
-      return an - bn || a.title.localeCompare(b.title, "ko");
+      // 회차 번호가 빈 회차는 맨 위, 번호 없는 에필로그는 맨 아래
+      const rank = e => typeof e.no === "number" ? e.no : /에필로그/.test(e.title) ? Infinity : -Infinity;
+      const an = rank(a), bn = rank(b);
+      return (an === bn ? 0 : an < bn ? -1 : 1) || a.title.localeCompare(b.title, "ko");
     });
 
   const charProp = ds?.properties?.[P.chars];

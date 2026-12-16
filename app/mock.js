@@ -61,6 +61,7 @@ let mockMarks = { items: [] };
 
 export async function mockApi(path, opts = {}) {
   await new Promise(r => setTimeout(r, 120));
+  path = path.split("?")[0];
   const method = opts.method || "GET";
   let m;
   if (path.startsWith("/api/image/")) return fetch("icon-512-duck.png");

@@ -436,7 +436,7 @@ async function loadWork(workId, { fresh = false } = {}) {
 
 async function refreshWork(workId, { strict = false } = {}) {
   try {
-    const r = await api(`/api/works/${workId}`);
+    const r = await api(`/api/works/${workId}${strict ? "?fresh=1" : ""}`);
     const title = (state.works || await dataGet("works") || []).find(w => w.id === workId);
     const work = { ...r, title: title?.title || state.work[workId]?.title || "", icon: title?.icon || "" };
     state.work[workId] = work;
